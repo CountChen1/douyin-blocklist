@@ -43,14 +43,20 @@
 只想要手机上记一记 → 拿第一个文件就够了。
 想让手机和电脑互相同步 → 再加一个电脑端包（轻量版足够，除非你那台机器环境比较杂）。
 
-### 怎么从仓库里拿文件
+### 怎么下载
 
-**别 `git clone`**——仓库里有两个几十 MB 的压缩包，clone 又慢又占盘。直接点页面右上角的
-绿色 `Code` → `Download ZIP` 也行，但更省事的是逐个下：
+**推荐走 [Releases 页](https://github.com/CountChen1/douyin-blocklist/releases/latest)**：三个文件都在
+「Assets」里，点名字直接下，不用翻文件夹、不用打包整个仓库。
 
-- 手机版：进 `手机端` 文件夹 → 点 `抖音避雷列表-单机版.html` → 右上角下载图标
-  （Download raw file）→ 存成 `.html`。
-- 电脑端：进 `电脑端` 文件夹 → 点要的那个 zip → 右上角下载图标。
+| 直接下载 | 体积 |
+|---|---|
+| [手机端 单机版 HTML](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.3/douyin-blocklist-offline.html) | 94 KB |
+| [电脑端 轻量版](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.3/douyin-blocklist-desktop-lite.zip) | 33 MB |
+| [电脑端 全量版](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.3/douyin-blocklist-desktop-full.zip) | 88 MB |
+
+也可以进 `手机端` / `电脑端` 文件夹点文件名，右上角下载图标（Download raw file）是一样的东西。
+
+**别 `git clone`**，也别点 `Code → Download ZIP`——仓库里装着 120 MB 的压缩包，整个拉下来又慢又占盘。
 
 下载完，照同文件夹里的 `使用说明.md` 走就行。
 
