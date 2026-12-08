@@ -1,0 +1,15 @@
+# 数据与日志不进仓库
+data/
+*.log
+*.db
+*.db-wal
+*.db-shm
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 临时构建目录
+_staging/
+pybuild/

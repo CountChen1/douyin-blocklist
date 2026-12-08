@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抖音博主避雷列表站</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f5f7; color: #1f2329; }
+.topbar { background: #1f2329; color: #fff; padding: 16px 20px; }
+.brand { font-size: 18px; font-weight: 700; }
+.sub { font-size: 12px; opacity: .75; margin-top: 6px; line-height: 1.75; }
+.container { max-width: 860px; margin: 20px auto; padding: 0 16px; }
+.card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.card h2 { font-size: 16px; margin-bottom: 14px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #555; }
+.form-grid label:first-child, .form-grid label:nth-child(3), .form-grid label:nth-child(4) { grid-column: span 2; }
+input, textarea, select { border: 1px solid #d9dce1; border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #fff; }
+textarea { resize: vertical; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid #d9dce1; border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; background: #fff; }
+.chip.active { background: #ff4d4f; color: #fff; border-color: #ff4d4f; }
+.btn { border: 1px solid #d9dce1; background: #fff; border-radius: 10px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+.btn.primary { background: #ff4d4f; color: #fff; border-color: #ff4d4f; }
+.btn.disabled { color: #b0b4bb; background: #f7f8fa; cursor: default; }
+.btn:disabled { opacity: .6; cursor: default; }
+.resolve-note { font-size: 12px; color: #d4380d; margin-top: 8px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filters select, .filters input { flex: 1; min-width: 130px; }
+.list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+#countTip { font-size: 12px; color: #888; }
+.item { border: 1px solid #eceef1; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.item-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.nick { font-weight: 600; font-size: 15px; }
+.meta { font-size: 12px; color: #888; margin-top: 4px; word-break: break-all; }
+.added-time { color: #b04a4a; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tag { background: #f0f2f5; color: #555; border-radius: 6px; padding: 3px 8px; font-size: 12px; }
+.cat-edit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 2px; }
+.cat-hint { font-size: 12px; color: #888; }
+.cat-chip { border: 1px solid #e3e6eb; border-radius: 999px; padding: 4px 12px; font-size: 12px;
+  color: #555; background: #fff; cursor: pointer; user-select: none; transition: all .12s; }
+.cat-chip:hover { border-color: #ff9c9e; color: #ff4d4f; }
+.cat-chip.on { background: #fff1f0; border-color: #ff4d4f; color: #ff4d4f; font-weight: 600; }
+.cat-chip.on::before { content: "✓ "; }
+.reason { font-size: 13px; color: #444; margin: 8px 0; }
+/* 避雷理由一行：默认单行省略，点击/悬停看浮窗全文 */
+.reason-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 7px 10px;
+  background: #fafafa; border: 1px solid #eef0f3; border-radius: 10px; cursor: pointer; }
+.reason-row:hover { border-color: #ffc4c5; background: #fff8f8; }
+.reason-key { flex: none; font-size: 12px; color: #b04a4a; font-weight: 600; }
+.reason-snippet { flex: 1; min-width: 0; font-size: 13px; color: #444; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; user-select: text; -webkit-user-select: text; }
+.reason-open { flex: none; font-size: 12px; color: #1664ff; }
+.reason-edit { flex: none; border: 1px solid #ffc4c5; background: #fff; color: #d4380d; font-size: 12px;
+  border-radius: 999px; padding: 3px 10px; cursor: pointer; line-height: 1.4; }
+.reason-edit:hover { background: #fff1f0; border-color: #ff4d4f; }
+.empty-reason .reason-edit { border-color: #d9dce1; color: #1664ff; }
+.empty-reason .reason-edit:hover { background: #f2f6ff; border-color: #1664ff; }
+
+/* 理由编辑弹窗 */
+.modal-mask { position: fixed; inset: 0; z-index: 80; background: rgba(15,18,22,.42);
+  display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-mask[hidden] { display: none; }
+.modal { width: 100%; max-width: 460px; background: #fff; border-radius: 14px; padding: 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.22); }
+.modal-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.modal-title { font-size: 15px; font-weight: 600; }
+.modal-name { flex: 1; min-width: 0; font-size: 12px; color: #888;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal textarea { width: 100%; font-size: 14px; }
+.modal-tip { margin-top: 8px; font-size: 12px; color: #999; }
+.modal-tip b { color: #b04a4a; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.btn.danger { border-color: #ffc4c5; color: #d4380d; margin-right: auto; }
+.btn.danger:hover { background: #fff1f0; border-color: #ff4d4f; }
+
+/* 我的抖音信息：默认只占一行 */
+.me-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.me-head h2 { margin-bottom: 0; flex: 0 1 auto; }
+.me-summary { flex: 1 1 160px; min-width: 0; font-size: 12px; color: #1f2329; text-align: right;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-summary.empty { color: #b0b4bb; }
+.me-head .btn.small { flex: none; }
+#meBody { margin-top: 14px; }
+/* .me-grid 自己有 display:grid，会盖掉 hidden 属性，这里显式压回去 */
+#meBody[hidden] { display: none; }
+
+/* 所有列表下拉 */
+.list-switch { position: relative; flex: 1 1 100%; }
+.list-btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.list-btn .caret { font-size: 11px; color: #999; }
+.lists-menu { position: absolute; z-index: 40; left: 0; top: calc(100% + 6px); width: min(520px, 100%);
+  max-height: 60vh; overflow: auto; background: #fff; border: 1px solid #e6e8ec; border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.16); padding: 6px; }
+.lists-menu[hidden] { display: none; }
+.lm-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0;
+  background: transparent; border-radius: 8px; padding: 9px 10px; font-size: 13px; cursor: pointer; color: #1f2329; }
+.lm-item:hover { background: #f5f6f8; }
+.lm-item.on { background: #fff1f0; color: #d4380d; font-weight: 600; }
+.lm-file { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-n { flex: none; margin-left: auto; font-size: 12px; color: #999; }
+.lm-item.on .lm-n { color: #d4380d; }
+.lm-tag { flex: none; font-size: 11px; color: #d4380d; background: #fff1f0; border: 1px solid #ffd6d7;
+  border-radius: 999px; padding: 0 6px; }
+.lm-div { font-size: 12px; color: #999; padding: 10px 10px 4px; border-top: 1px solid #f0f2f5; margin-top: 4px; }
+.lm-empty { font-size: 12px; color: #b0b4bb; padding: 8px 10px 10px; line-height: 1.6; }
+.lm-row { display: flex; align-items: center; gap: 4px; }
+.lm-row .lm-item { flex: 1; min-width: 0; }
+.lm-del { flex: none; border: 0; background: transparent; color: #b0b4bb; font-size: 16px; cursor: pointer;
+  padding: 4px 8px; border-radius: 6px; line-height: 1; }
+.lm-del:hover { color: #d4380d; background: #fff1f0; }
+
+/* 多选批量操作条 */
+.bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -2px 0 12px;
+  padding: 10px 12px; background: #fff8f8; border: 1px solid #ffe1e2; border-radius: 10px; }
+.bulk-bar[hidden] { display: none; }
+.bulk-count { font-size: 13px; color: #d4380d; font-weight: 600; margin-right: auto; }
+.nick-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pick-box { width: 18px; height: 18px; accent-color: #ff4d4f; cursor: pointer; flex: none; }
+.item-picked { border-color: #ffc4c5; background: #fffafa; }
+.cat-edit.readonly .cat-chip { cursor: default; }
+
+/* 我的抖音信息 */
+.me-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.me-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #555; }
+.me-grid .me-wide { grid-column: span 2; }
+.me-actions { grid-column: span 2; display: flex; align-items: center; gap: 12px; }
+.me-tip { font-size: 12px; color: #52a852; }
+
+/* 清单文件操作 */
+.ops { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ops-hint { flex: 1 1 100%; font-size: 12px; color: #999; }
+
+/* 局域网同步（只在单机版出现） */
+.sync-card h2 { margin-bottom: 10px; }
+.sync-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sync-row input { flex: 1 1 220px; min-width: 0; }
+.sync-hint { margin-top: 10px; font-size: 12px; color: #888; line-height: 1.7; }
+.sync-msg { display: block; margin-top: 6px; color: #2e7d32; }
+.sync-msg.bad { color: #c62828; }
+.badge-num { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px;
+  background: #ff4d4f; color: #fff; font-size: 11px; line-height: 18px; text-align: center; margin-left: 4px; }
+
+/* 防火墙自检红条 */
+.alert-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;
+  background: #fff4f4; border: 1px solid #f0b4b4; border-left: 4px solid #d9363e;
+  border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+.alert-icon { color: #d9363e; font-size: 16px; line-height: 1.5; }
+.alert-text { flex: 1 1 320px; font-size: 13px; color: #7a2226; line-height: 1.8; }
+/* 自己带 display:flex，会盖掉 hidden 属性，显式压回去 */
+.alert-bar[hidden] { display: none; }
+.lan-card[hidden] { display: none; }
+
+/* 电脑版顶部的「手机同步地址」 */
+.lan-card { border-left: 4px solid #2f6feb; }
+.lan-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lan-label { font-size: 13px; color: #555; }
+.lan-addr { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 15px;
+  font-weight: 600; color: #1b3d8f; background: #eef3ff; border-radius: 6px; padding: 3px 10px;
+  user-select: all; }
+.lan-tip { font-size: 12px; color: #2e7d32; }
+.lan-hint { margin-top: 8px; font-size: 12px; color: #888; line-height: 1.7; }
+.badge-num[hidden] { display: none; }
+
+/* 列表标题下的说明 */
+.list-note { font-size: 12px; color: #b04a4a; line-height: 1.7; margin: -4px 0 12px; }
+
+/* 他人分享的列表 */
+.modal.wide { max-width: 720px; max-height: 86vh; display: flex; flex-direction: column; }
+.modal-field { display: block; font-size: 13px; color: #555; }
+.modal-field input { width: 100%; margin-top: 6px; font-size: 14px; }
+.shared-body { overflow: auto; margin-top: 4px; }
+.share-item { border: 1px solid #eceef1; border-radius: 10px; margin-bottom: 10px; background: #fcfcfd; }
+.share-item > summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer;
+  list-style: none; flex-wrap: wrap; }
+.share-item > summary::-webkit-details-marker { display: none; }
+.share-item > summary::before { content: "▸"; color: #999; font-size: 12px; }
+.share-item[open] > summary::before { content: "▾"; }
+.share-file { font-size: 13px; font-weight: 600; color: #1f2329; word-break: break-all; }
+.share-meta { flex: 1; min-width: 0; font-size: 12px; color: #888; }
+.share-del { flex: none; }
+.share-list { padding: 0 12px 10px; }
+.share-row { border-top: 1px dashed #eceef1; padding: 10px 0; }
+.share-row-top { display: flex; align-items: center; gap: 8px; }
+.share-nick { font-size: 14px; font-weight: 600; }
+.share-reason { flex: none; border: 0; background: transparent; padding: 0; }
+.share-noreason { font-size: 12px; color: #bbb; }
+.share-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.cat-chip.static { cursor: default; }
+.reason-row.empty-reason { cursor: default; }
+.reason-row.empty-reason .reason-snippet { color: #b0b4bb; }
+.reason-row.empty-reason:hover { border-color: #eef0f3; background: #fafafa; }
+
+/* 理由浮窗 */
+.reason-pop { position: fixed; z-index: 60; max-width: 92vw; background: #fff; border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.18); border: 1px solid #eceef1; padding: 12px 14px; }
+.reason-pop-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.reason-pop-title { font-size: 12px; color: #b04a4a; font-weight: 600; flex: none; }
+.reason-pop-name { flex: 1; min-width: 0; font-size: 13px; color: #666;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reason-pop-close { flex: none; border: 0; background: transparent; font-size: 20px; line-height: 1;
+  color: #999; cursor: pointer; padding: 0 2px; }
+.reason-pop-body { font-size: 14px; line-height: 1.7; color: #1f2329; max-height: 40vh; overflow: auto;
+  white-space: pre-wrap; word-break: break-word;
+  user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+.reason-pop-foot { margin-top: 8px; font-size: 11px; color: #aaa; }
+.limit-tip { font-weight: 400; color: #999; font-size: 12px; }
+.limit-tip b { color: #b04a4a; }
+.time-range { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.time-range-label { font-size: 12px; color: #888; }
+.time-sep { font-size: 12px; color: #aaa; }
+.time-range input { flex: none; min-width: 0; width: auto; font-size: 13px; padding: 8px 10px; }
+.btn.small { padding: 8px 10px; font-size: 12px; }
+.item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* 点开过主页的时间：记在按钮下方，刷新后仍在 */
+.visit-note { margin-top: 8px; font-size: 12px; color: #888; }
+.visit-note[hidden] { display: none; }
+.count-badge { background: #fff1f0; color: #ff4d4f; border-radius: 999px; padding: 4px 12px; font-size: 12px; white-space: nowrap; }
+.empty { text-align: center; color: #999; padding: 30px 0; }
+.footer { max-width: 860px; margin: 10px auto 30px; padding: 0 16px; font-size: 12px; color: #999; line-height: 1.7; }
+.link-btn { color: #1664ff; text-decoration: none; }
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid label { grid-column: span 1 !important; }
+  /* 手机上理由浮窗做成贴底卡片，好点好选字 */
+  .reason-pop { left: 8px !important; right: 8px !important; top: auto !important; bottom: 10px !important;
+    width: auto !important; max-width: none; border-radius: 14px; }
+  .reason-pop-body { max-height: 46vh; font-size: 15px; }
+  .time-range { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px 8px; align-items: center; }
+  .time-range-label { grid-column: 1 / -1; }
+  .me-grid { grid-template-columns: 1fr; }
+  .me-grid .me-wide, .me-actions { grid-column: span 1; }
+  .modal.wide { max-height: 88vh; }
+  .ops .btn { flex: 1 1 45%; }
+  /* 所有列表：手机上菜单占满宽度，标题单独一行 */
+  .lists-menu { width: 100%; }
+  .me-head h2 { flex: 1 1 100%; }
+  .me-summary { flex: 1 1 auto; text-align: left; white-space: normal; }
+  .bulk-bar .btn { flex: 1 1 auto; }
+  .bulk-count { flex: 1 1 100%; margin-right: 0; }
+  #fromTime { grid-column: 1; }
+  .time-sep { grid-column: 2; }
+  #toTime { grid-column: 3; }
+  #clearTime { grid-column: 1 / -1; justify-self: start; }
+  .time-range input { width: 100%; min-width: 0; }
+}
+.app-btn { border-color: #fe2c55; color: #fe2c55; }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🛡️ 抖音博主避雷列表站</div>
+    <div class="sub">
+      站点本地标记计数，存放主页链接，仅供社区参考，暂未开发云端入口。<br />
+      本站点在本地运行，不代表抖音官方数据，避雷理由仅供参考，真伪自行辨别。<br />
+      拉黑博主行为仅代表个人观点，不上升到群体高度，分享拉黑的博主这一行为不造成侵权。
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 防火墙自检：只有发现问题时才出现 -->
+    <div class="alert-bar" id="fwWarn" hidden>
+      <span class="alert-icon">⚠</span>
+      <span class="alert-text" id="fwWarnText"></span>
+      <button id="fwWarnClose" type="button" class="btn small">知道了</button>
+    </div>
+    <!-- 电脑版专用：显示本机局域网地址，手机同步直接照抄 -->
+    <section class="card lan-card" id="lanCard" hidden>
+      <div class="lan-row">
+        <span class="lan-label">手机同步地址</span>
+        <span class="lan-addr" id="lanAddr">—</span>
+        <button id="lanCopy" type="button" class="btn small">复制</button>
+        <span class="lan-tip" id="lanTip"></span>
+      </div>
+      <div class="lan-hint" id="lanHint">在手机单机版的「局域网同步」里填这个地址，手机和电脑要连同一个 WiFi。</div>
+    </section>
+    <!-- 我的抖音信息：默认收成一行，点「展开填写」再填 -->
+    <section class="card me-card">
+      <div class="me-head">
+        <h2>我的抖音信息（导出清单时署名，也是默认文件名）</h2>
+        <span id="meSummary" class="me-summary">未填写</span>
+        <button id="meToggle" type="button" class="btn small">展开填写</button>
+      </div>
+      <div id="meBody" class="me-grid" hidden>
+        <label>我的抖音昵称
+          <input id="meNick" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="如：老王" />
+        </label>
+        <label>我的抖音号
+          <input id="meId" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="如：laowang888" />
+        </label>
+        <label class="me-wide">我的主页链接
+          <input id="meHome" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="https://www.douyin.com/user/MS4w..." />
+        </label>
+        <div class="me-actions">
+          <button id="meSave" type="button" class="btn primary">保存我的信息</button>
+          <span id="meTip" class="me-tip"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 收录表单 -->
+    <section class="card">
+      <h2>添加我要拉黑的博主（粘贴视频分享链接或博主主页链接）</h2>
+      <form id="addForm" class="form-grid" autocomplete="off">
+        <label>链接
+          <input id="link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.douyin.com/user/xxxx 或分享口令链接" />
+        </label>
+        <label>分类（可多选）
+          <div id="catBox" class="chips"></div>
+        </label>
+        <label>避雷理由 / 证据备注 <span class="limit-tip">（上限 <b>100</b> 字，已写 <span id="reasonCount">0</span> 字）</span>
+          <textarea id="reason" rows="3" maxlength="100" autocomplete="off" spellcheck="false" placeholder="如：反复虚假带货、搬运抄袭等"></textarea>
+        </label>
+        <button type="submit" class="btn primary">加入拉黑清单</button>
+      </form>
+    </section>
+
+    <!-- 清单文件操作 -->
+    <section class="card ops">
+      <button id="btnExport" type="button" class="btn">导出本地清单</button>
+      <button id="btnImport" type="button" class="btn">导入分享列表</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden />
+      <span class="ops-hint">导出为 JSON 文件，方便发给别人；导入的清单单独存档，在「所有列表」里切换查看，不会并进我的本地记录。</span>
+    </section>
+
+    <!-- 局域网同步：只在单机版显示，电脑版看不到 -->
+    <section class="card sync-card" id="syncCard" hidden>
+      <h2>和电脑互相同步（同一个 WiFi 下）</h2>
+      <div class="sync-row">
+        <input id="syncAddr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="电脑地址，如 192.168.8.181:3000" />
+        <button id="syncBtn" type="button" class="btn primary">立即双向同步</button>
+      </div>
+      <div class="sync-hint">
+        电脑上要开着站点，手机和电脑连同一个 WiFi。点一下，双方互相补齐对方没有的博主：
+        加入清单的时间按对方的时间记，两边都有的直接跳过，不会重复。
+        <span id="syncMsg" class="sync-msg"></span>
+      </div>
+    </section>
+
+    <!-- 筛选栏 -->
+    <section class="card filters">
+      <div class="list-switch">
+        <button id="btnLists" type="button" class="btn list-btn">所有列表 <span class="caret">▾</span></button>
+        <div id="listsMenu" class="lists-menu" hidden></div>
+      </div>
+      <select id="filterCat"><option value="">全部分类</option></select>
+      <select id="filterMarks">
+        <option value="">全部标记次数</option>
+        <option value="lt50">标记次数 小于 50</option>
+        <option value="lt200">标记次数 小于 200</option>
+        <option value="lt500">标记次数 小于 500</option>
+        <option value="lt1000">标记次数 小于 1000</option>
+        <option value="gt2000">标记次数 大于 2000</option>
+      </select>
+      <input id="search" type="text" autocomplete="off" spellcheck="false" placeholder="搜索博主昵称 / 标识 / 理由" />
+      <select id="sort">
+        <option value="time_desc">按添加时间：新 → 旧</option>
+        <option value="time_asc">按添加时间：旧 → 新</option>
+        <option value="name_asc">按博主名称：A → Z</option>
+        <option value="name_desc">按博主名称：Z → A</option>
+        <option value="marks">按标记次数：多 → 少</option>
+      </select>
+      <div class="time-range">
+        <span class="time-range-label">添加时间段</span>
+        <input id="fromTime" type="datetime-local" step="60" autocomplete="off" title="起始时间（精确到分钟）" />
+        <span class="time-sep">至</span>
+        <input id="toTime" type="datetime-local" step="60" autocomplete="off" title="结束时间（精确到分钟）" />
+        <button id="clearTime" type="button" class="btn small">清空时间段</button>
+      </div>
+      <button id="reload" class="btn">刷新</button>
+    </section>
+
+    <!-- 清单 -->
+    <section class="card">
+      <div class="list-head">
+        <h2 id="listTitle">我的本地记录/拉黑博主列表</h2>
+        <span id="countTip"></span>
+      </div>
+      <p id="listNote" class="list-note">请点击博主主页链接或抖音APP内打开自行验证博主是否被拉黑，此站点仅提供抖音博主主页跳转链接。</p>
+      <div id="bulkBar" class="bulk-bar" hidden>
+        <span id="bulkCount" class="bulk-count">已选 0 位</span>
+        <button id="bulkAll" type="button" class="btn small">全选</button>
+        <button id="bulkAdd" type="button" class="btn small primary">添加到我的本地记录</button>
+        <button id="bulkDel" type="button" class="btn small danger">从本列表删除</button>
+        <button id="bulkClear" type="button" class="btn small">取消选择</button>
+      </div>
+      <div id="list" class="list"></div>
+      <div id="empty" class="empty" hidden>暂无收录，粘贴上面的链接添加第一位博主。</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    本站不自动拉黑、不读取抖音账号黑名单；屏蔽操作请在抖音 App 内手动完成。被标注方可通过申诉入口申请复核。
+  </footer>
+
+  <!-- 导出清单弹窗 -->
+  <div id="exportMask" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <span class="modal-title">导出本地拉黑清单</span>
+        <span id="exportCount" class="modal-name"></span>
+      </div>
+      <label class="modal-field">文件名（可以直接改）
+        <input id="exportName" type="text" autocomplete="off" spellcheck="false" />
+      </label>
+      <div class="modal-tip">格式是 JSON（.json）：纯文本、UTF-8，中文不乱码，对方用「导入分享列表」就能原样还原分类、理由和标记次数。</div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="exportCancel">取消</button>
+        <button type="button" class="btn primary" id="exportDo">下载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 避雷理由编辑弹窗 -->
+  <div id="reasonEditMask" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <span class="modal-title">编辑避雷理由</span>
+        <span id="reName" class="modal-name"></span>
+      </div>
+      <textarea id="reInput" rows="4" maxlength="100" autocomplete="off" spellcheck="false"
+        placeholder="如：反复虚假带货、搬运抄袭等"></textarea>
+      <div class="modal-tip">上限 <b>100</b> 字，已写 <span id="reCount">0</span> 字；清空后保存即删除理由</div>
+      <div class="modal-actions">
+        <button type="button" class="btn danger" id="reClear">删除理由</button>
+        <button type="button" class="btn" id="reCancel">取消</button>
+        <button type="button" class="btn primary" id="reSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 避雷理由浮窗：电脑悬停/单击唤出，手机点击唤出；里面的文字可以直接选中、右键复制 -->
+  <div id="reasonPop" class="reason-pop" hidden>
+    <div class="reason-pop-head">
+      <span class="reason-pop-title">避雷理由</span>
+      <span id="reasonPopName" class="reason-pop-name"></span>
+      <button id="reasonPopClose" class="reason-pop-close" type="button" aria-label="关闭">×</button>
+    </div>
+    <div id="reasonPopBody" class="reason-pop-body"></div>
+    <div class="reason-pop-foot">文字可直接选中复制；手机上长按文字即可复制</div>
+  </div>
+
+  <script>
+/* 单机版本地接口层：把原来跑在 Node 里的 /api/* 全部搬到浏览器本地存储里。
+   页面照样用 app.js，不改一行前端代码——这里直接接管 fetch('/api/...')。
+   数据存在浏览器 localStorage，换浏览器 / 清缓存会丢，记得定期导出清单。 */
+(function () {
+  const KEY = 'bl_local_v1';
+  const CATEGORIES = ['营销号', '一剪没', '带货博主', '官号推销', '搬运抄袭', '其他'];
+  const REASON_MAX = 100;
+  const MARKS_RULES = {
+    lt50: (n) => n < 50,
+    lt200: (n) => n < 200,
+    lt500: (n) => n < 500,
+    lt1000: (n) => n < 1000,
+    gt2000: (n) => n > 2000,
+  };
+
+  const empty = () => ({ me: { nickname: '', douyinId: '', home: '' }, creators: [], removed: [], shared: [] });
+  let db = empty();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      db = { me: p.me || empty().me, creators: p.creators || [], removed: p.removed || [], shared: p.shared || [] };
+    }
+  } catch (e) { db = empty(); }
+
+  // 有些浏览器打开本地文件时会禁用本地存储；先探一次，免得录了一堆才发现在存不下
+  let storageOK = true;
+  try {
+    localStorage.setItem('bl_probe', '1');
+    localStorage.removeItem('bl_probe');
+  } catch (e) { storageOK = false; }
+  if (!storageOK) {
+    const warn = () => alert('这个浏览器不允许本地网页保存数据（可能是无痕模式或有安全限制）。\n换夸克 / Via / Chrome 打开这个文件就能正常保存。');
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(warn, 400));
+    else setTimeout(warn, 400);
+  }
+
+  let saveFailed = false;
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(db));
+    } catch (e) {
+      if (!saveFailed) {
+        saveFailed = true;
+        alert('浏览器本地存储写入失败（可能是无痕模式或空间已满）。\n请先导出清单备份，再清理一下浏览器空间。');
+      }
+    }
+  }
+
+  const uid = (p) => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const cleanUrl = (u) => { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s.slice(0, 500) : ''; };
+  const text = (v) => String(v == null ? '' : v);
+
+  /* ---------- 链接解析（纯本地，不联网） ---------- */
+  function parseCreatorLink(link) {
+    const s = text(link).trim();
+    let secUid = '', key = '', visitUrl = '';
+    const userM = s.match(/douyin\.com\/user\/([^/?#&\s]+)/);
+    if (userM) {
+      secUid = userM[1];
+      key = secUid;
+      visitUrl = 'https://www.douyin.com/user/' + secUid;
+    }
+    if (!key) {
+      const workM = s.match(/douyin\.com\/(?:video|note)\/(\d+)/);
+      if (workM) {
+        key = workM[1];
+        visitUrl = 'https://www.douyin.com/' + (s.includes('/note/') ? 'note/' : 'video/') + workM[1];
+      }
+    }
+    if (!key) {
+      const shortM = s.match(/v\.douyin\.com\/([A-Za-z0-9_-]+)/);
+      if (shortM) {
+        key = shortM[1];
+        visitUrl = 'https://v.douyin.com/' + shortM[1] + '/';
+      }
+    }
+    if (!visitUrl) {
+      const anyM = s.match(/https?:\/\/[^\s，。、；）)】"'<>]+/);
+      if (anyM) visitUrl = anyM[0];
+    }
+    if (!key) key = s.replace(/^https?:\/\//, '').slice(0, 64);
+    return { externalKey: key, secUid, rawLink: visitUrl };
+  }
+
+  function visitUrlOf(c) {
+    if (c.secUid) return 'https://www.douyin.com/user/' + c.secUid;
+    if (c.rawLink && /^https?:\/\//i.test(c.rawLink)) return c.rawLink;
+    const k = c.externalKey || '';
+    if (/^[A-Za-z0-9_-]{5,32}$/.test(k)) return 'https://v.douyin.com/' + k + '/';
+    return '';
+  }
+
+  function linkKey(o) {
+    const sec = text(o && o.secUid).trim();
+    if (sec) return 'u:' + sec;
+    const raw = text(o && (o.visitUrl || o.rawLink)).trim();
+    const m = raw.match(/douyin\.com\/user\/([^/?#&\s]+)/);
+    if (m) return 'u:' + m[1];
+    if (raw) return 'l:' + raw.replace(/^https?:\/\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+    return '';
+  }
+
+  const nameKey = (s) => { const v = text(s).trim(); return (/^[0-9A-Za-z]/.test(v) ? '0' : '1') + v; };
+  const cmpName = (a, b) => nameKey(a.nickname).localeCompare(nameKey(b.nickname), 'zh-Hans-CN');
+
+  function queryList(list, sp, timeOf) {
+    const cat = sp.get('category') || '';
+    const marks = sp.get('marks') || '';
+    const q = (sp.get('q') || '').trim().toLowerCase();
+    const sort = sp.get('sort') || 'time_desc';
+    const from = parseInt(sp.get('from') || '0', 10) || 0;
+    const to = parseInt(sp.get('to') || '0', 10) || 0;
+
+    let out = list;
+    if (cat) out = out.filter((c) => (c.categories || []).includes(cat));
+    if (marks && MARKS_RULES[marks]) out = out.filter((c) => MARKS_RULES[marks](c.markCount || 0));
+    if (q) {
+      out = out.filter((c) => text(c.nickname).toLowerCase().includes(q)
+        || text(c.externalKey).toLowerCase().includes(q)
+        || text(c.reason).toLowerCase().includes(q));
+    }
+    if (from || to) {
+      out = out.filter((c) => {
+        const t = timeOf(c);
+        if (from && t < from) return false;
+        if (to && t > to) return false;
+        return true;
+      });
+    }
+    const arr = out.slice();
+    switch (sort) {
+      case 'name_asc': arr.sort(cmpName); break;
+      case 'name_desc': arr.sort((a, b) => cmpName(b, a)); break;
+      case 'time_asc': arr.sort((a, b) => timeOf(a) - timeOf(b)); break;
+      case 'marks': arr.sort((a, b) => (b.markCount || 0) - (a.markCount || 0)); break;
+      default: arr.sort((a, b) => timeOf(b) - timeOf(a));
+    }
+    return arr;
+  }
+
+  /* ---------- 记录组装 ---------- */
+  const markCountOf = (c) => (c.markedAt ? 1 : 0) + (Number(c.markBonus) || 0);
+
+  function shapeCreator(c) {
+    return {
+      id: c.id,
+      externalKey: c.externalKey || '',
+      secUid: c.secUid || '',
+      rawLink: c.rawLink || '',
+      visitUrl: visitUrlOf(c),
+      nickname: c.nickname,
+      categories: (c.cats || []).slice(),
+      reason: c.reason || '',
+      status: c.status || 'active',
+      resolveState: c.resolveState || '',
+      resolveNote: c.resolveNote || '',
+      createdAt: c.createdAt,
+      markCount: markCountOf(c),
+      myMark: !!c.markedAt,
+      markedAt: c.markedAt || 0,
+    };
+  }
+
+  const findCreator = (id) => db.creators.find((c) => c.id === id);
+  const findCreatorByKey = (o) => {
+    const k = linkKey(o);
+    if (!k) return null;
+    return db.creators.find((c) => linkKey(c) === k) || null;
+  };
+  function dropRemoved(creatorId) {
+    db.removed = db.removed.filter((r) => r.creatorId !== creatorId);
+  }
+  function addCat(c, cat) {
+    c.cats = c.cats || [];
+    if (CATEGORIES.includes(cat) && !c.cats.includes(cat)) c.cats.push(cat);
+  }
+
+  /* ---------- 本地“解析”：只从链接里取 sec_uid / 分享文案里取昵称 ---------- */
+  function localResolve(link, target) {
+    const src = text(link) + ' ' + text(target);
+    const p = parseCreatorLink(text(link).trim() || text(target));
+    const nickInShare = (src.match(/【([^】]{1,40})的作品】/) || [])[1] || '';
+    if (p.secUid) return { ok: true, secUid: p.secUid, nickname: nickInShare, note: '' };
+    if (nickInShare) return { ok: true, secUid: '', nickname: nickInShare, note: '昵称取自分享文案' };
+    return {
+      ok: false,
+      error: '单机版不联网，取不到昵称。请贴博主主页链接（含 douyin.com/user/… 那种），或直接用分享文案。',
+    };
+  }
+
+  function applyResolved(c, r) {
+    if (r.ok && r.secUid) {
+      c.secUid = r.secUid;
+      if ((!c.nickname || c.nickname === '未命名博主') && r.nickname) c.nickname = r.nickname.slice(0, 40);
+      c.resolveState = 'ok';
+      c.resolveNote = '';
+      // 同一个 sec_uid 出现两条时合并成一条
+      const twin = db.creators.find((x) => x !== c && x.secUid === r.secUid);
+      if (twin) return mergeCreators(twin, c);
+      return c;
+    }
+    if (r.ok && r.nickname) {
+      if (!c.nickname || c.nickname === '未命名博主') c.nickname = r.nickname.slice(0, 40);
+      c.resolveState = 'ok';
+      c.resolveNote = r.note || '';
+      return c;
+    }
+    c.resolveState = 'failed';
+    c.resolveNote = text(r.error || '解析失败').slice(0, 200);
+    return c;
+  }
+
+  function mergeCreators(keep, dup) {
+    if (keep.markedAt && dup.markedAt) keep.markedAt = Math.min(keep.markedAt, dup.markedAt);
+    else keep.markedAt = keep.markedAt || dup.markedAt;
+    keep.markBonus = (Number(keep.markBonus) || 0) + (Number(dup.markBonus) || 0);
+    (dup.cats || []).forEach((x) => addCat(keep, x));
+    if (!keep.reason && dup.reason) keep.reason = dup.reason;
+    if (!keep.rawLink && dup.rawLink) keep.rawLink = dup.rawLink;
+    if (!keep.externalKey && dup.externalKey) keep.externalKey = dup.externalKey;
+    db.creators = db.creators.filter((c) => c.id !== dup.id);
+    return keep;
+  }
+
+  /* ---------- 路由 ---------- */
+  function handle(path, method, body) {
+    const [pathOnly, qs] = path.split('?');
+    const sp = new URLSearchParams(qs || '');
+    const parts = pathOnly.split('/').filter(Boolean); // e.g. ['shared-lists','s_1','to-mine']
+
+    if (parts[0] === 'guest' && method === 'POST') {
+      return { body: { token: 'local', user: { id: 'local', name: '本机' } } };
+    }
+    if (parts[0] === 'categories') return { body: { categories: CATEGORIES } };
+
+    // 单机版拿不到本机网卡信息（浏览器没有这个能力），返回空数组让页面隐藏那张卡
+    if (parts[0] === 'lan-addr') return { body: { port: 0, addrs: [] } };
+    // 浏览器里查不了防火墙，单机版不需要这条提醒
+    if (parts[0] === 'net-check') return { body: { firewallOn: false, ruleFound: true, checked: false, warn: '' } };
+
+    if (parts[0] === 'lists') {
+      return {
+        body: {
+          mine: db.creators.filter((c) => c.markedAt && c.status !== 'removed').length,
+          removed: db.removed.length,
+          shared: db.shared.map((l) => ({
+            id: l.id, fileName: l.fileName, ownerNickname: l.owner.nickname || '',
+            ownerDouyinId: l.owner.douyinId || '', exportedAt: l.exportedAt || 0,
+            importedAt: l.importedAt, count: l.items.length, derived: !!l.derived, parentId: l.parentId || '',
+          })),
+        },
+      };
+    }
+
+    if (parts[0] === 'creators' && method === 'GET') {
+      const rows = db.creators.filter((c) => c.markedAt && c.status !== 'removed').map(shapeCreator);
+      const list = queryList(rows, sp, (c) => c.markedAt || c.createdAt || 0);
+      return { body: { list, total: list.length, sort: sp.get('sort') || 'time_desc' } };
+    }
+
+    if (parts[0] === 'creators' && method === 'POST') {
+      const link = text(body.link).trim();
+      const nickname = text(body.nickname).trim();
+      const reason = text(body.reason);
+      if (!link && !nickname) return { status: 400, body: { error: '链接或昵称至少填写一项' } };
+      if (reason.length > REASON_MAX) return { status: 400, body: { error: '避雷理由最多 ' + REASON_MAX + ' 字' } };
+
+      const parsed = parseCreatorLink(link);
+      const cats = Array.isArray(body.categories) ? body.categories.filter((c) => CATEGORIES.includes(c)) : [];
+      const nickInShare = (link.match(/【([^】]{1,40})的作品】/) || [])[1] || '';
+      const inputNick = nickname || nickInShare;
+
+      let row = db.creators.find((c) => (parsed.externalKey && c.externalKey === parsed.externalKey))
+        || (parsed.secUid ? db.creators.find((c) => c.secUid === parsed.secUid) : null);
+
+      if (!row) {
+        row = {
+          id: uid('c'), externalKey: parsed.externalKey || '', secUid: parsed.secUid || '',
+          rawLink: parsed.rawLink || '', nickname: (inputNick || '未命名博主').slice(0, 40),
+          reason: reason.slice(0, REASON_MAX), status: 'active', resolveState: '', resolveNote: '',
+          markBonus: 0, createdAt: Date.now(), markedAt: Date.now(), cats: [],
+        };
+        db.creators.push(row);
+      } else {
+        if (nickname) row.nickname = nickname.slice(0, 40);
+        if (reason) row.reason = reason.slice(0, REASON_MAX);
+        row.markedAt = row.markedAt || Date.now();
+      }
+      cats.forEach((c) => addCat(row, c));
+      dropRemoved(row.id);
+
+      if (link && (!row.secUid || !row.nickname || row.nickname === '未命名博主')) {
+        applyResolved(row, localResolve(link, parsed.rawLink || link));
+      }
+      save();
+      return { body: { creator: shapeCreator(row) } };
+    }
+
+    if (parts[0] === 'resolve' && method === 'POST') {
+      const c = findCreator(body.creatorId);
+      if (!c) return { status: 404, body: { error: '博主不存在' } };
+      const target = c.secUid ? 'https://www.douyin.com/user/' + c.secUid : (c.rawLink || '');
+      const r = localResolve(c.rawLink || target, target);
+      if (!r.ok) {
+        // 单机版拿不到昵称时，让用户自己填一个，也算把这条救回来
+        const typed = window.prompt('单机版不联网取不到昵称。\n直接输入这位博主的昵称（留空则放弃）：', c.nickname && c.nickname !== '未命名博主' ? c.nickname : '');
+        if (typed && typed.trim()) {
+          c.nickname = typed.trim().slice(0, 40);
+          c.resolveState = 'ok';
+          c.resolveNote = '昵称手动填写';
+          save();
+          return { body: { creator: shapeCreator(c) } };
+        }
+        c.resolveState = 'failed';
+        c.resolveNote = r.error.slice(0, 200);
+        save();
+        return { body: { creator: shapeCreator(c) } };
+      }
+      applyResolved(c, r);
+      save();
+      return { body: { creator: shapeCreator(c) } };
+    }
+
+    if (parts[0] === 'mark' && method === 'POST') {
+      const c = findCreator(body.creatorId);
+      if (!c) return { status: 404, body: { error: '博主不存在' } };
+      if (body.action === 'unmark') {
+        if (!db.removed.some((r) => r.creatorId === c.id)) {
+          db.removed.push({
+            id: uid('rr'), creatorId: c.id, nickname: c.nickname, secUid: c.secUid || '',
+            externalKey: c.externalKey || '', visitUrl: visitUrlOf(c), categories: (c.cats || []).slice(),
+            reason: c.reason || '', markedAt: c.markedAt || 0, removedAt: Date.now(),
+          });
+        }
+        c.markedAt = 0;
+      } else {
+        c.markedAt = Date.now();
+        if (body.reason && !c.reason) c.reason = text(body.reason).slice(0, REASON_MAX);
+        dropRemoved(c.id);
+      }
+      save();
+      return { body: { markCount: markCountOf(c), myMark: body.action !== 'unmark' } };
+    }
+
+    if (parts[0] === 'categorize' && method === 'POST') {
+      const cat = body.category;
+      if (!CATEGORIES.includes(cat)) return { status: 400, body: { error: '分类不存在' } };
+      const c = findCreator(body.creatorId);
+      if (!c) return { status: 404, body: { error: '博主不存在' } };
+      c.cats = c.cats || [];
+      if (body.action === 'remove') c.cats = c.cats.filter((x) => x !== cat);
+      else if (!c.cats.includes(cat)) c.cats.push(cat);
+      save();
+      return { body: { creator: shapeCreator(c) } };
+    }
+
+    if (parts[0] === 'reason' && method === 'POST') {
+      const c = findCreator(body.creatorId);
+      if (!c) return { status: 404, body: { error: '博主不存在' } };
+      const t = text(body.reason).replace(/\r\n/g, '\n').trim();
+      if (t.length > REASON_MAX) return { status: 400, body: { error: '避雷理由最多 ' + REASON_MAX + ' 字' } };
+      c.reason = t;
+      save();
+      return { body: { creator: shapeCreator(c) } };
+    }
+
+    if (parts[0] === 'removed' && method === 'GET') {
+      const rows = db.removed.map((r) => {
+        const c = r.creatorId ? findCreator(r.creatorId) : null;
+        return {
+          id: r.id, recordId: r.id, creatorId: r.creatorId || '',
+          nickname: r.nickname || '未命名博主', secUid: r.secUid || '',
+          externalKey: r.externalKey || '', visitUrl: r.visitUrl || '',
+          categories: r.categories || [], reason: r.reason || '',
+          markedAt: r.markedAt || 0, removedAt: r.removedAt, markCount: c ? markCountOf(c) : 0,
+        };
+      });
+      const list = queryList(rows, sp, (c) => c.removedAt || 0);
+      return { body: { list, total: list.length } };
+    }
+
+    if (parts[0] === 'restore' && method === 'POST') {
+      const rec = db.removed.find((r) => r.id === body.recordId);
+      if (!rec) return { status: 404, body: { error: '移除记录不存在' } };
+      const c = findCreator(rec.creatorId);
+      if (!c) return { status: 400, body: { error: '这条博主的记录已经不在库里，没法恢复' } };
+      c.markedAt = Date.now();
+      db.removed = db.removed.filter((r) => r.id !== rec.id);
+      save();
+      return { body: { creator: shapeCreator(c) } };
+    }
+
+    if (parts[0] === 'shared-lists') {
+      const listId = parts[1] || '';
+
+      if (method === 'POST' && listId && parts[2] === 'to-mine') {
+        const list = db.shared.find((l) => l.id === listId);
+        if (!list) return { status: 404, body: { error: '清单不存在' } };
+        const ids = Array.isArray(body.itemIds) ? body.itemIds.map(String) : [];
+        if (!ids.length) return { status: 400, body: { error: '先选择要加入的博主' } };
+        const picked = list.items.filter((it) => ids.includes(it.id));
+        let added = 0;
+        picked.forEach((it) => {
+          let c = (it.secUid && db.creators.find((x) => x.secUid === it.secUid))
+            || (it.visitUrl && db.creators.find((x) => x.rawLink === it.visitUrl))
+            || (it.externalKey && db.creators.find((x) => x.externalKey === it.externalKey))
+            || null;
+          if (!c) {
+            c = {
+              id: uid('c'), externalKey: it.externalKey || '', secUid: it.secUid || '',
+              rawLink: it.visitUrl || '', nickname: text(it.nickname || '未命名博主').slice(0, 40),
+              reason: text(it.reason).slice(0, REASON_MAX), status: 'active', resolveState: '',
+              resolveNote: '', markBonus: 0, createdAt: Date.now(), markedAt: 0, cats: [],
+            };
+            db.creators.push(c);
+          } else if (!c.reason && it.reason) {
+            c.reason = text(it.reason).slice(0, REASON_MAX);
+          }
+          (it.categories || []).forEach((x) => addCat(c, x));
+          if (!c.markedAt) { c.markedAt = Date.now(); added++; }
+          dropRemoved(c.id);
+        });
+        save();
+        return { body: { added, total: picked.length } };
+      }
+
+      if (method === 'POST' && listId && parts[2] === 'remove-items') {
+        const list = db.shared.find((l) => l.id === listId);
+        if (!list) return { status: 404, body: { error: '清单不存在' } };
+        const ids = Array.isArray(body.itemIds) ? body.itemIds.map(String) : [];
+        if (!ids.length) return { status: 400, body: { error: '先选择要删除的博主' } };
+        const keep = list.items.filter((it) => !ids.includes(it.id));
+        if (keep.length === list.items.length) return { status: 400, body: { error: '选中的条目不在本列表里' } };
+
+        if (list.derived) {
+          list.items = keep;
+          save();
+          return { body: { listId, name: list.fileName, created: false } };
+        }
+        const base = text(list.originName || list.fileName || '分享的清单').replace(/\.json$/i, '');
+        const newName = base + '（本地改动）';
+        const copy = {
+          id: uid('s'), fileName: newName, owner: list.owner, exportedAt: list.exportedAt || 0,
+          importedAt: Date.now(), derived: true, parentId: list.id, originName: base,
+          items: keep.map((it) => Object.assign({}, it)),
+        };
+        db.shared.unshift(copy);
+        save();
+        return { body: { listId: copy.id, name: newName, created: true } };
+      }
+
+      if (method === 'GET' && !listId) {
+        return {
+          body: {
+            lists: db.shared.map((l) => ({
+              id: l.id, fileName: l.fileName, ownerNickname: l.owner.nickname || '',
+              ownerDouyinId: l.owner.douyinId || '', ownerHome: l.owner.home || '',
+              exportedAt: l.exportedAt || 0, importedAt: l.importedAt, count: l.items.length,
+              derived: !!l.derived, parentId: l.parentId || '',
+            })),
+          },
+        };
+      }
+
+      if (method === 'GET' && listId) {
+        const l = db.shared.find((x) => x.id === listId);
+        if (!l) return { status: 404, body: { error: '清单不存在' } };
+        const items = l.items.map((it) => ({
+          id: it.id, nickname: it.nickname, secUid: it.secUid || '', externalKey: it.externalKey || '',
+          visitUrl: it.visitUrl || '', categories: it.categories || [], reason: it.reason || '',
+          markedAt: it.markedAt || 0, markCount: Number(it.markCount) || 0,
+        }));
+        const filtered = queryList(items, sp, (c) => c.markedAt || l.importedAt);
+        return {
+          body: {
+            list: {
+              id: l.id, fileName: l.fileName, ownerNickname: l.owner.nickname || '',
+              ownerDouyinId: l.owner.douyinId || '', ownerHome: l.owner.home || '',
+              exportedAt: l.exportedAt || 0, importedAt: l.importedAt, count: l.items.length,
+              derived: !!l.derived, parentId: l.parentId || '',
+            },
+            total: filtered.length,
+            items: filtered,
+          },
+        };
+      }
+
+      if ((method === 'DELETE' || method === 'POST') && listId) {
+        if (!db.shared.some((l) => l.id === listId)) return { status: 404, body: { error: '清单不存在' } };
+        db.shared = db.shared.filter((l) => l.id !== listId);
+        save();
+        return { body: { deleted: true } };
+      }
+    }
+
+    if (parts[0] === 'me' && method === 'GET') {
+      return { body: { me: { id: 'local', name: '本机', douyinNickname: db.me.nickname || '', douyinId: db.me.douyinId || '', douyinHome: db.me.home || '' } } };
+    }
+    if (parts[0] === 'me' && parts[1] === 'profile' && method === 'POST') {
+      const nick = text(body.douyinNickname).trim().slice(0, 30);
+      const douyinId = text(body.douyinId).trim().slice(0, 40);
+      let home = text(body.douyinHome).trim().slice(0, 500);
+      if (home && !/^https?:\/\//i.test(home)) home = 'https://' + home;
+      if (home && !/douyin\.com\/user\//i.test(home)) {
+        return { status: 400, body: { error: '主页链接要形如 https://www.douyin.com/user/MS4w...' } };
+      }
+      db.me = { nickname: nick, douyinId: douyinId, home: home };
+      save();
+      return { body: { me: { id: 'local', name: '本机', douyinNickname: nick, douyinId, douyinHome: home } } };
+    }
+
+    if (parts[0] === 'export' && method === 'GET') {
+      const rows = db.creators.filter((c) => c.markedAt && c.status !== 'removed')
+        .sort((a, b) => (b.markedAt || 0) - (a.markedAt || 0));
+      return {
+        body: {
+          app: 'douyin-blocklist',
+          version: 2,
+          exportedAt: Date.now(),
+          owner: { nickname: db.me.nickname || '', douyinId: db.me.douyinId || '', home: db.me.home || '' },
+          count: rows.length,
+          creators: rows.map((c) => ({
+            nickname: c.nickname, secUid: c.secUid || '', externalKey: c.externalKey || '',
+            visitUrl: visitUrlOf(c), categories: (c.cats || []).slice(), reason: c.reason || '',
+            markCount: markCountOf(c), markedAt: c.markedAt || 0,
+          })),
+        },
+      };
+    }
+
+    if (parts[0] === 'import' && method === 'POST') {
+      const fileName = (text(body.fileName).trim() || '分享的清单.json').slice(0, 120);
+      const src = body.data && typeof body.data === 'object' ? body.data : (body || {});
+      const creatorsIn = Array.isArray(src) ? src : (Array.isArray(src.creators) ? src.creators : null);
+      if (!creatorsIn) return { status: 400, body: { error: '文件里没有 creators 列表，可能不是本站导出的清单' } };
+      if (creatorsIn.length > 1000) return { status: 400, body: { error: '单个清单最多 1000 条' } };
+
+      const owner = src.owner || {};
+      const localMap = new Map();
+      db.creators.filter((c) => c.status !== 'removed').forEach((c) => {
+        const k = linkKey(c);
+        if (k) localMap.set(k, c);
+      });
+      const sharedMap = new Map();
+      db.shared.forEach((l) => l.items.forEach((it) => {
+        const k = linkKey(it);
+        if (!k) return;
+        sharedMap.set(k, Math.max(Number(it.markCount) || 0, sharedMap.get(k) || 0));
+      }));
+
+      const list = {
+        id: uid('s'), fileName, owner: {
+          nickname: text(owner.nickname).slice(0, 30), douyinId: text(owner.douyinId).slice(0, 40),
+          home: cleanUrl(owner.home),
+        },
+        exportedAt: Number(src.exportedAt) || 0, importedAt: Date.now(), derived: false,
+        parentId: '', originName: fileName, items: [],
+      };
+      let duplicates = 0;
+      creatorsIn.forEach((it) => {
+        const cats = Array.isArray(it && it.categories) ? it.categories.filter((c) => CATEGORIES.includes(c)) : [];
+        const item = {
+          id: uid('si'), nickname: text(it && it.nickname || '未命名博主').slice(0, 40),
+          secUid: text(it && it.secUid).slice(0, 200), externalKey: text(it && it.externalKey).slice(0, 120),
+          visitUrl: cleanUrl(it && it.visitUrl), categories: cats,
+          reason: text(it && it.reason).slice(0, REASON_MAX), markedAt: Number(it && it.markedAt) || 0,
+          markCount: Math.max(1, Number(it && it.markCount) || 0),
+        };
+        const key = linkKey(item);
+        let dup = false;
+        if (key) {
+          const local = localMap.get(key);
+          if (local) {
+            local.markBonus = (Number(local.markBonus) || 0) + 1;
+            item.markCount = Math.max(item.markCount, markCountOf(local));
+            dup = true;
+          }
+          const prev = sharedMap.get(key) || 0;
+          if (prev) { item.markCount = Math.max(item.markCount, prev + 1); dup = true; }
+        }
+        if (dup) duplicates++;
+        list.items.push(item);
+      });
+      db.shared.unshift(list);
+      save();
+      return { body: { listId: list.id, count: creatorsIn.length, fileName, duplicates } };
+    }
+
+    if (parts[0] === 'appeal' && method === 'POST') {
+      const c = findCreator(body.creatorId);
+      if (!c) return { status: 404, body: { error: '博主不存在' } };
+      c.status = 'appealed';
+      save();
+      return { body: { ok: true } };
+    }
+
+    return { status: 404, body: { error: '接口不存在' } };
+  }
+
+  /* ---------- 局域网同步：和电脑上的站点双向互补 ---------- */
+  const SYNC_KEY = 'bl_sync_addr';
+  const identity = (o) => linkKey(o) || ('n:' + text(o && o.nickname).trim());
+
+  // 本机现有的两份清单，打包成可以发给电脑的格式
+  function snapshot() {
+    return {
+      creators: db.creators.filter((c) => c.markedAt && c.status !== 'removed').map((c) => ({
+        nickname: c.nickname, secUid: c.secUid || '', externalKey: c.externalKey || '',
+        visitUrl: visitUrlOf(c), categories: (c.cats || []).slice(), reason: c.reason || '',
+        markedAt: c.markedAt || 0, markCount: markCountOf(c),
+      })),
+      removed: db.removed.map((r) => ({
+        nickname: r.nickname, secUid: r.secUid || '', externalKey: r.externalKey || '',
+        visitUrl: r.visitUrl || '', categories: (r.categories || []).slice(), reason: r.reason || '',
+        markedAt: r.markedAt || 0, removedAt: r.removedAt || 0,
+      })),
+    };
+  }
+
+  // 把电脑那份并进来：只补本机没有的，加入时间用电脑那边的
+  function mergePeer(peer) {
+    const have = new Set();
+    db.creators.forEach((c) => { if (c.markedAt) have.add(identity(c)); });
+    db.removed.forEach((r) => have.add(identity(r)));
+    let addedMine = 0, addedRemoved = 0, skipped = 0;
+
+    (Array.isArray(peer.creators) ? peer.creators : []).forEach((it) => {
+      if (!it) return;
+      const k = identity(it);
+      if (have.has(k)) { skipped++; return; }
+      const at = Number(it.markedAt) || Date.now();
+      db.creators.push({
+        id: uid('c'),
+        externalKey: text(it.externalKey).slice(0, 120),
+        secUid: text(it.secUid).slice(0, 200),
+        rawLink: cleanUrl(it.visitUrl),
+        nickname: text(it.nickname || '未命名博主').slice(0, 40),
+        reason: text(it.reason).slice(0, REASON_MAX),
+        status: 'active',
+        resolveState: 'ok',
+        resolveNote: '来自电脑同步',
+        markBonus: Math.max(0, (Number(it.markCount) || 1) - 1),
+        createdAt: at,
+        markedAt: at,
+        cats: Array.isArray(it.categories) ? it.categories.filter((x) => CATEGORIES.includes(x)) : [],
+      });
+      have.add(k);
+      addedMine++;
+    });
+
+    (Array.isArray(peer.removed) ? peer.removed : []).forEach((it) => {
+      if (!it) return;
+      const k = identity(it);
+      if (have.has(k)) { skipped++; return; }
+      db.removed.push({
+        id: uid('rr'),
+        creatorId: '',
+        nickname: text(it.nickname || '未命名博主').slice(0, 40),
+        secUid: text(it.secUid).slice(0, 200),
+        externalKey: text(it.externalKey).slice(0, 120),
+        visitUrl: cleanUrl(it.visitUrl),
+        categories: Array.isArray(it.categories) ? it.categories.filter((x) => CATEGORIES.includes(x)) : [],
+        reason: text(it.reason).slice(0, REASON_MAX),
+        markedAt: Number(it.markedAt) || 0,
+        removedAt: Number(it.removedAt) || Date.now(),
+      });
+      have.add(k);
+      addedRemoved++;
+    });
+
+    save();
+    return { addedMine, addedRemoved, skipped };
+  }
+
+  async function syncWithPeer(addr) {
+    const base = (/^https?:\/\//i.test(addr) ? addr : 'http://' + addr).replace(/\/+$/, '');
+    const res = await fetch(base + '/api/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(snapshot()),
+    });
+    if (!res.ok) throw new Error('电脑端返回 HTTP ' + res.status);
+    const data = await res.json();
+    if (data && data.error) throw new Error(data.error);
+    const local = mergePeer(data || {});
+    return { server: data || {}, local };
+  }
+
+  function wireSyncUI() {
+    const card = document.getElementById('syncCard');
+    if (!card) return;
+    card.hidden = false;
+    const inp = document.getElementById('syncAddr');
+    const btn = document.getElementById('syncBtn');
+    const msg = document.getElementById('syncMsg');
+    try { inp.value = localStorage.getItem(SYNC_KEY) || ''; } catch (e) { /* 忽略 */ }
+
+    const say = (t, bad) => { msg.textContent = t; msg.className = 'sync-msg' + (bad ? ' bad' : ''); };
+
+    btn.addEventListener('click', async () => {
+      const addr = inp.value.trim();
+      if (!addr) { say('先填电脑地址，比如 192.168.8.181:3000', true); inp.focus(); return; }
+      btn.disabled = true;
+      btn.textContent = '同步中…';
+      say('正在和电脑对账…');
+      try {
+        const r = await syncWithPeer(addr);
+        try { localStorage.setItem(SYNC_KEY, addr); } catch (e) { /* 忽略 */ }
+        const s = r.server, l = r.local;
+        say(`同步完成：电脑补了 ${s.addedMine || 0} 条本地记录、${s.addedRemoved || 0} 条移除记录；`
+          + `本机补了 ${l.addedMine} 条本地记录、${l.addedRemoved} 条移除记录；重复跳过 ${l.skipped} 条。`);
+        if (typeof window.refreshLists === 'function') await window.refreshLists();
+        if (typeof window.loadList === 'function') await window.loadList();
+      } catch (e) {
+        say('同步失败：' + e.message + '。确认电脑开着站点、地址和端口对、两台设备在同一个 WiFi。', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '立即双向同步';
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireSyncUI);
+  else wireSyncUI();
+
+  /* ---------- 接管 fetch('/api/...') ---------- */
+  const origFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function (input, init) {
+    let url = '';
+    try { url = typeof input === 'string' ? input : (input && input.url) || ''; } catch (e) { url = ''; }
+    if (url.startsWith('/api/')) {
+      const method = ((init && init.method) || 'GET').toUpperCase();
+      let body = {};
+      try { body = init && init.body ? JSON.parse(init.body) : {}; } catch (e) { body = {}; }
+      let out;
+      try {
+        out = handle(url.slice(4), method, body);
+      } catch (e) {
+        out = { status: 500, body: { error: '本地处理出错：' + e.message } };
+      }
+      return Promise.resolve(new Response(JSON.stringify(out.body || {}), {
+        status: out.status || 200,
+        headers: { 'Content-Type': 'application/json' },
+      }));
+    }
+    return origFetch ? origFetch(input, init) : Promise.reject(new Error('fetch 不可用'));
+  };
+})();
+</script>
+<script>
+// 原型前端：访客身份存 localStorage；接口走相对路径 /api。
+let token = localStorage.getItem('bl_token') || '';
+let categories = [];
+const selectedCats = new Set();
+
+// 当前正在看哪份列表：mine = 我的本地记录，removed = 我的移除记录，shared = 某份他人清单
+let cur = { kind: 'mine', id: '', name: '我的本地记录/拉黑博主列表' };
+let sharedLists = [];
+let mineCount = 0;
+let removedCount = 0;
+let curItems = [];        // 当前列表渲染出来的数据（全选要用）
+const picked = new Set(); // 他人清单里勾选中的条目 id
+
+// 别让浏览器记住这里粘贴过的链接：每次打开页面给输入框换一个随机 name，
+// 浏览器表单历史是按 name 记的，换名之后就匹配不上，下拉里不会再冒旧记录。
+['link', 'reason', 'search'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.setAttribute('name', 'f_' + Math.random().toString(36).slice(2, 9));
+});
+
+// 服务端会话存在内存里，重启后旧 token 会失效；这里遇到 401 自动换新身份并重试一次
+async function api(path, options = {}, retried = false) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch('/api' + path, { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !retried) {
+    token = '';
+    localStorage.removeItem('bl_token');
+    await ensureGuest();
+    return api(path, options, true);
+  }
+  return data;
+}
+
+// 直接用 fetch 换身份，避免和 api() 互相递归
+async function ensureGuest() {
+  if (token) return;
+  const res = await fetch('/api/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+  const r = await res.json().catch(() => ({}));
+  if (r.token) { token = r.token; localStorage.setItem('bl_token', token); }
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+function fmtTime(ts) {
+  const n = Number(ts || 0);
+  if (!n) return '';
+  const d = new Date(n);
+  const p = (x) => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function fmtShort(ts) {
+  const n = Number(ts || 0);
+  if (!n) return '';
+  const d = new Date(n);
+  const p = (x) => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// 北京时间 YYYYMMDDHHmm（文件名用），不依赖设备时区，显式按 UTC+8 算
+function stampBeijing(d) {
+  const t = new Date(d.getTime() + 8 * 3600 * 1000);
+  const p = (x) => String(x).padStart(2, '0');
+  return `${t.getUTCFullYear()}${p(t.getUTCMonth() + 1)}${p(t.getUTCDate())}${p(t.getUTCHours())}${p(t.getUTCMinutes())}`;
+}
+
+// 文件名里不能出现的字符一律换成下划线
+function safeFileName(s) {
+  return String(s || '').replace(/[\\/:*?"<>|\r\n\t]/g, '_').replace(/^\.+/, '').trim().slice(0, 120);
+}
+
+// 只认后端给的 visitUrl（已清洗成 https 地址），绝不退回 '#'，否则点一下只会刷新本页
+function hrefOf(c) {
+  return /^https?:\/\//i.test(String(c.visitUrl || '')) ? c.visitUrl : '';
+}
+
+/* ---------------- 点开主页的时间留痕 ----------------
+   点「博主主页链接」或「抖音APP内打开」后，按钮下方记下点开的年月日时分秒。
+   存在浏览器本地（localStorage），刷新、关掉页面再打开都还在，方便判断自己是不是已经去验证过。 */
+const VISIT_STORE = 'bl_visits';
+let visitMap = {};
+try {
+  visitMap = JSON.parse(localStorage.getItem(VISIT_STORE) || '{}') || {};
+} catch (e) { visitMap = {}; }
+
+function visitKeyOf(c) {
+  const sec = String((c && c.secUid) || '').trim();
+  if (sec) return sec;
+  const ext = String((c && c.externalKey) || '').trim();
+  if (ext) return ext;
+  return 'n:' + String((c && c.nickname) || '');
+}
+
+function saveVisits() {
+  const keys = Object.keys(visitMap);
+  if (keys.length > 800) {
+    keys.sort((a, b) => visitMap[b] - visitMap[a]);
+    const keep = {};
+    keys.slice(0, 800).forEach((k) => { keep[k] = visitMap[k]; });
+    visitMap = keep;
+  }
+  try { localStorage.setItem(VISIT_STORE, JSON.stringify(visitMap)); } catch (e) { /* 隐私模式下忽略 */ }
+}
+
+function bindVisit(item, c) {
+  const note = item.querySelector('.visit-note');
+  if (!note) return;
+  const key = visitKeyOf(c);
+  const paint = () => {
+    const t = visitMap[key];
+    note.hidden = !t;
+    note.textContent = t ? '点开过：' + fmtTime(t) : '';
+  };
+  item.querySelectorAll('.link-btn, .app-btn').forEach((a) => {
+    a.addEventListener('click', () => {
+      visitMap[key] = Date.now();
+      saveVisits();
+      paint();
+    });
+  });
+  paint();
+}
+
+// 抖音 App 的深链：sec_uid 必须放在查询参数里，写成 snssdk1128://user/profile?sec_uid=<sec_uid>。
+// （写成 /user/profile/<sec_uid> 也能唤起 App、进到主页页面，但 App 拿不到 uid，页面是空白骨架——实测踩过）
+// 手机浏览器都认裸 scheme，点一下弹「打开抖音」确认即可；电脑端没有 App，退回网页版主页。
+function appOpenHref(c) {
+  if (!c.secUid) return '';
+  const ua = navigator.userAgent || '';
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) {
+    return 'snssdk1128://user/profile?sec_uid=' + encodeURIComponent(c.secUid);
+  }
+  return 'https://www.douyin.com/user/' + c.secUid;
+}
+
+/* ---------------- 分类 ---------------- */
+function renderCatBox() {
+  const box = document.getElementById('catBox');
+  box.innerHTML = '';
+  categories.forEach((c) => {
+    const el = document.createElement('div');
+    el.className = 'chip' + (selectedCats.has(c) ? ' active' : '');
+    el.textContent = c;
+    el.onclick = () => { selectedCats.has(c) ? selectedCats.delete(c) : selectedCats.add(c); renderCatBox(); };
+    box.appendChild(el);
+  });
+}
+
+async function loadCategories() {
+  const r = await api('/categories');
+  categories = r.categories || [];
+  const sel = document.getElementById('filterCat');
+  categories.forEach((c) => {
+    const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o);
+  });
+  renderCatBox();
+}
+
+/* ---------------- 所有列表（下拉切换） ---------------- */
+function renderMenu() {
+  const el = document.getElementById('listsMenu');
+  const rows = [];
+  rows.push(`<button type="button" class="lm-item${cur.kind === 'mine' ? ' on' : ''}" data-kind="mine">
+      我的本地记录/拉黑博主列表<span class="lm-n">${mineCount} 位</span></button>`);
+  rows.push(`<button type="button" class="lm-item${cur.kind === 'removed' ? ' on' : ''}" data-kind="removed">
+      我的移除记录列表<span class="lm-n">${removedCount} 位</span></button>`);
+  rows.push('<div class="lm-div">他人分享的列表</div>');
+  if (!sharedLists.length) {
+    rows.push('<div class="lm-empty">还没有导入别人的清单，点上面的「导入分享列表」选一个 .json</div>');
+  }
+  sharedLists.forEach((l) => {
+    const on = cur.kind === 'shared' && cur.id === l.id;
+    rows.push(`<div class="lm-row">
+        <button type="button" class="lm-item${on ? ' on' : ''}" data-id="${escapeAttr(l.id)}">
+          <span class="lm-file">${escapeHtml(l.fileName)}</span>
+          ${l.derived ? '<span class="lm-tag">本地改动</span>' : ''}
+          <span class="lm-n">${l.count} 位</span>
+        </button>
+        <button type="button" class="lm-del" data-del="${escapeAttr(l.id)}" title="删除这份清单">×</button>
+      </div>`);
+  });
+  el.innerHTML = rows.join('');
+}
+
+async function refreshLists() {
+  const r = await api('/lists');
+  mineCount = Number(r.mine || 0);
+  removedCount = Number(r.removed || 0);
+  sharedLists = r.shared || [];
+  renderMenu();
+}
+
+function openMenu() {
+  document.getElementById('listsMenu').hidden = false;
+}
+function closeMenu() {
+  document.getElementById('listsMenu').hidden = true;
+}
+
+document.getElementById('btnLists').onclick = (e) => {
+  e.stopPropagation();
+  const m = document.getElementById('listsMenu');
+  if (m.hidden) openMenu(); else closeMenu();
+};
+
+document.getElementById('listsMenu').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  const del = e.target.closest('.lm-del');
+  if (del) {
+    const id = del.dataset.del;
+    const target = sharedLists.find((l) => l.id === id);
+    if (!confirm(`删除这份清单「${target ? target.fileName : ''}」？只删存档，不影响我的本地记录。`)) return;
+    await api('/shared-lists/' + id, { method: 'DELETE' });
+    if (cur.kind === 'shared' && cur.id === id) switchTo({ kind: 'mine', id: '', name: '我的本地记录/拉黑博主列表' });
+    await refreshLists();
+    return;
+  }
+  const item = e.target.closest('.lm-item');
+  if (!item) return;
+  if (item.dataset.kind === 'mine') {
+    switchTo({ kind: 'mine', id: '', name: '我的本地记录/拉黑博主列表' });
+  } else if (item.dataset.kind === 'removed') {
+    switchTo({ kind: 'removed', id: '', name: '我的移除记录列表' });
+  } else if (item.dataset.id) {
+    const l = sharedLists.find((x) => x.id === item.dataset.id);
+    switchTo({ kind: 'shared', id: item.dataset.id, name: l ? l.fileName : '他人分享的列表' });
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const wrap = document.querySelector('.list-switch');
+  if (wrap && !wrap.contains(e.target)) closeMenu();
+});
+
+function updateTitle() {
+  document.getElementById('listTitle').textContent = cur.name;
+  const bar = document.getElementById('bulkBar');
+  bar.hidden = cur.kind !== 'shared';
+  if (cur.kind !== 'shared') picked.clear();
+  renderBulk();
+}
+
+function switchTo(next) {
+  cur = next;
+  picked.clear();
+  updateTitle();
+  renderMenu();
+  closeMenu();
+  loadList();
+}
+
+/* ---------------- 列表 ---------------- */
+function buildParams() {
+  const params = new URLSearchParams();
+  const cat = document.getElementById('filterCat').value;
+  const marks = document.getElementById('filterMarks').value;
+  const q = document.getElementById('search').value;
+  const sort = document.getElementById('sort').value;
+  const fromVal = document.getElementById('fromTime').value;
+  const toVal = document.getElementById('toTime').value;
+  if (cat) params.set('category', cat);
+  if (marks) params.set('marks', marks);
+  if (q) params.set('q', q);
+  // datetime-local 是「本地时间、精确到分钟」，转成毫秒时间戳；结束时间要包含整分钟
+  if (fromVal) params.set('from', String(new Date(fromVal).getTime()));
+  if (toVal) params.set('to', String(new Date(toVal).getTime() + 59999));
+  params.set('sort', sort);
+  return params;
+}
+
+function hasFilter() {
+  return !!document.getElementById('filterCat').value
+    || !!document.getElementById('filterMarks').value
+    || !!document.getElementById('search').value
+    || !!document.getElementById('fromTime').value
+    || !!document.getElementById('toTime').value;
+}
+
+// 理由行：电脑悬停 / 单击、手机点击，都在站内浮窗里看全文
+function bindReasonRow(row, c, canEdit) {
+  if (!row) return;
+  const editBtn = row.querySelector('.reason-edit');
+  if (editBtn) {
+    editBtn.onclick = (e) => { e.stopPropagation(); openReasonEditor(c); };
+    editBtn.onmouseenter = (e) => { e.stopPropagation(); };
+  }
+  if (!c.reason) return;
+  row.onclick = (e) => {
+    e.stopPropagation();
+    if (popPinned && popOwner === row) hideReason();
+    else showReason(c, row, true);
+  };
+  row.onmouseenter = () => {
+    if (popPinned) return;
+    clearTimeout(popTimer);
+    popTimer = setTimeout(() => showReason(c, row, false), 160);
+  };
+  row.onmouseleave = () => {
+    clearTimeout(popTimer);
+    if (popPinned) return;
+    popTimer = setTimeout(() => { if (!pop.matches(':hover')) hideReason(); }, 260);
+  };
+}
+
+function reasonRowHtml(c, canEdit) {
+  if (c.reason) {
+    return `<div class="reason-row" title="点击 / 悬停查看完整避雷理由">
+        <span class="reason-key">避雷理由</span>
+        <span class="reason-snippet">${escapeHtml(c.reason)}</span>
+        <span class="reason-open">展开</span>
+        ${canEdit ? '<button type="button" class="reason-edit">编辑</button>' : ''}
+      </div>`;
+  }
+  return `<div class="reason-row empty-reason">
+      <span class="reason-key">避雷理由</span>
+      <span class="reason-snippet">未填写</span>
+      ${canEdit ? '<button type="button" class="reason-edit">添加理由</button>' : ''}
+    </div>`;
+}
+
+function staticChips(cats) {
+  const list = Array.isArray(cats) ? cats : [];
+  if (!list.length) return '';
+  return `<div class="cat-edit readonly"><span class="cat-hint">分类：</span>${list
+    .map((t) => `<span class="cat-chip on static">${escapeHtml(t)}</span>`).join('')}</div>`;
+}
+
+function renderMine(list) {
+  const box = document.getElementById('list');
+  list.forEach((c) => {
+    const item = document.createElement('div');
+    item.className = 'item';
+    const mine = Array.isArray(c.categories) ? c.categories : [];
+    const chips = categories.map((t) =>
+      `<span class="cat-chip${mine.includes(t) ? ' on' : ''}" data-cat="${escapeAttr(t)}">${escapeHtml(t)}</span>`
+    ).join('');
+    item.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="nick">${escapeHtml(c.nickname)}</div>
+          ${c.myMark && c.markedAt ? `<div class="meta added-time">加入清单的时间：${fmtTime(c.markedAt)}</div>` : ''}
+        </div>
+        <div class="count-badge">被标记 ${c.markCount} 次</div>
+      </div>
+      <div class="cat-edit" title="点一下标记分类，再点一下取消">
+        <span class="cat-hint">分类：</span>${chips}
+      </div>
+      ${reasonRowHtml(c, true)}
+      <div class="item-actions">
+        <button class="btn mark">移出我的清单</button>
+        ${(c.secUid && c.nickname && c.nickname !== '未命名博主') ? '' : `<button class="btn resolve">${c.secUid ? '解析博主昵称' : '解析成博主主页'}</button>`}
+        <a class="btn link-btn" href="${escapeAttr(hrefOf(c))}" target="_blank" rel="noopener" ${hrefOf(c) ? '' : 'hidden'}>${c.secUid ? '博主主页链接' : '去抖音打开对应视频'}</a>
+        ${c.secUid ? `<a class="btn app-btn" href="${escapeAttr(appOpenHref(c))}" rel="noopener">抖音APP内打开</a>` : ''}
+        <span class="btn disabled" ${hrefOf(c) ? 'hidden' : ''}>这条没存链接，去抖音搜昵称</span>
+        <button class="btn appeal">申诉 / 申请复核</button>
+      </div>
+      <div class="visit-note" hidden></div>
+      ${c.resolveState === 'failed' && c.resolveNote ? `<div class="resolve-note">上次解析没成功：${escapeHtml(c.resolveNote)}</div>` : ''}`;
+
+    item.querySelectorAll('.cat-chip').forEach((chip) => {
+      chip.onclick = async () => {
+        if (chip.dataset.busy) return;
+        chip.dataset.busy = '1';
+        const cat = chip.dataset.cat;
+        const on = chip.classList.contains('on');
+        const r = await api('/categorize', {
+          method: 'POST',
+          body: JSON.stringify({ creatorId: c.id, category: cat, action: on ? 'remove' : 'add' }),
+        });
+        delete chip.dataset.busy;
+        if (r.error) { alert(r.error); return; }
+        chip.classList.toggle('on', !on);
+        if (document.getElementById('filterCat').value) loadList();
+      };
+    });
+
+    bindReasonRow(item.querySelector('.reason-row'), c, true);
+    bindVisit(item, c);
+
+    // 移出我的清单：这条立刻从列表消失，并留档到「我的移除记录列表」
+    item.querySelector('.mark').onclick = async () => {
+      await api('/mark', { method: 'POST', body: JSON.stringify({ creatorId: c.id, action: 'unmark' }) });
+      await refreshLists();
+      loadList();
+    };
+    item.querySelector('.appeal').onclick = async () => {
+      const note = prompt('请填写申诉说明（如认为标注有误）：');
+      if (note === null) return;
+      await api('/appeal', { method: 'POST', body: JSON.stringify({ creatorId: c.id, note }) });
+      alert('已提交申诉，等待复核。');
+    };
+    const rb = item.querySelector('.resolve');
+    if (rb) {
+      rb.onclick = async () => {
+        rb.disabled = true;
+        rb.textContent = '解析中…（约 10 秒）';
+        const r = await api('/resolve', { method: 'POST', body: JSON.stringify({ creatorId: c.id }) });
+        if (r.error) alert(r.error);
+        loadList();
+      };
+    }
+    box.appendChild(item);
+  });
+}
+
+// 他人分享的列表 / 本地改动副本：只读展示 + 勾选批量操作
+function renderShared(list) {
+  const box = document.getElementById('list');
+  list.forEach((it) => {
+    const item = document.createElement('div');
+    item.className = 'item';
+    const checked = picked.has(it.id) ? ' checked' : '';
+    item.innerHTML = `
+      <div class="item-top">
+        <div class="nick-wrap">
+          <input type="checkbox" class="pick-box" value="${escapeAttr(it.id)}"${checked} aria-label="选择这位博主" />
+          <span class="nick">${escapeHtml(it.nickname)}</span>
+        </div>
+        <div class="count-badge">被标记 ${it.markCount || 0} 次</div>
+      </div>
+      ${staticChips(it.categories)}
+      ${reasonRowHtml(it, false)}
+      ${it.markedAt ? `<div class="meta">加入清单的时间：${fmtTime(it.markedAt)}</div>` : ''}
+      <div class="item-actions">
+        ${hrefOf(it) ? `<a class="btn link-btn" href="${escapeAttr(hrefOf(it))}" target="_blank" rel="noopener">博主主页链接</a>` : ''}
+        ${it.secUid ? `<a class="btn app-btn" href="${escapeAttr(appOpenHref(it))}" rel="noopener">抖音APP内打开</a>` : ''}
+      </div>
+      <div class="visit-note" hidden></div>`;
+
+    const box2 = item.querySelector('.pick-box');
+    box2.onchange = () => {
+      if (box2.checked) picked.add(it.id); else picked.delete(it.id);
+      item.classList.toggle('item-picked', box2.checked);
+      renderBulk();
+    };
+    item.classList.toggle('item-picked', box2.checked);
+    bindReasonRow(item.querySelector('.reason-row'), it, false);
+    bindVisit(item, it);
+    box.appendChild(item);
+  });
+}
+
+// 我的移除记录：留档 + 一键恢复
+function renderRemoved(list) {
+  const box = document.getElementById('list');
+  list.forEach((it) => {
+    const item = document.createElement('div');
+    item.className = 'item';
+    item.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="nick">${escapeHtml(it.nickname)}</div>
+          ${it.markedAt ? `<div class="meta">加入清单的时间：${fmtTime(it.markedAt)}</div>` : ''}
+          <div class="meta">移出清单的时间：${fmtTime(it.removedAt)}</div>
+        </div>
+        <div class="count-badge">被标记 ${it.markCount || 0} 次</div>
+      </div>
+      ${staticChips(it.categories)}
+      ${reasonRowHtml(it, false)}
+      <div class="item-actions">
+        ${hrefOf(it) ? `<a class="btn link-btn" href="${escapeAttr(hrefOf(it))}" target="_blank" rel="noopener">博主主页链接</a>` : ''}
+        ${it.secUid ? `<a class="btn app-btn" href="${escapeAttr(appOpenHref(it))}" rel="noopener">抖音APP内打开</a>` : ''}
+        <button class="btn restore">重新加入我的清单</button>
+      </div>
+      <div class="visit-note" hidden></div>`;
+
+    bindReasonRow(item.querySelector('.reason-row'), it, false);
+    bindVisit(item, it);
+    item.querySelector('.restore').onclick = async () => {
+      const r = await api('/restore', { method: 'POST', body: JSON.stringify({ recordId: it.recordId }) });
+      if (r.error) { alert(r.error); return; }
+      await refreshLists();
+      loadList();
+    };
+    box.appendChild(item);
+  });
+}
+
+async function loadList() {
+  const params = buildParams();
+  const box = document.getElementById('list');
+  box.innerHTML = '';
+  hideReason();
+  let list = [];
+  let errText = '';
+
+  if (cur.kind === 'mine') {
+    const r = await api('/creators?' + params.toString());
+    list = r.list || [];
+    curItems = list;
+    renderMine(list);
+  } else if (cur.kind === 'removed') {
+    const r = await api('/removed?' + params.toString());
+    list = r.list || [];
+    curItems = list;
+    renderRemoved(list);
+  } else {
+    const r = await api('/shared-lists/' + encodeURIComponent(cur.id) + '?' + params.toString());
+    if (r.error) { errText = r.error; curItems = []; }
+    else { list = r.items || []; curItems = list; renderShared(list); }
+  }
+
+  document.getElementById('countTip').textContent = `共 ${list.length} 位`;
+  const emptyEl = document.getElementById('empty');
+  emptyEl.hidden = list.length > 0 || !!errText;
+  // 是筛出来 0 条，还是本来就一条都没有，文案要分开，别让人以为清单空了
+  emptyEl.textContent = errText || (hasFilter()
+    ? '没有符合筛选条件的博主，放宽条件再试试。'
+    : (cur.kind === 'mine'
+      ? '暂无收录，粘贴上面的链接添加第一位博主。'
+      : (cur.kind === 'removed' ? '还没有移出过博主。' : '这份清单是空的。')));
+  renderBulk();
+}
+
+/* ---------------- 多选批量操作 ---------------- */
+function renderBulk() {
+  const bar = document.getElementById('bulkBar');
+  if (!bar || cur.kind !== 'shared') return;
+  document.getElementById('bulkCount').textContent = `已选 ${picked.size} 位`;
+  const allOn = curItems.length > 0 && curItems.every((it) => picked.has(it.id));
+  document.getElementById('bulkAll').textContent = allOn ? '取消全选' : '全选';
+  document.getElementById('bulkAdd').disabled = picked.size === 0;
+  document.getElementById('bulkDel').disabled = picked.size === 0;
+}
+
+document.getElementById('bulkAll').onclick = () => {
+  const allOn = curItems.length > 0 && curItems.every((it) => picked.has(it.id));
+  picked.clear();
+  if (!allOn) curItems.forEach((it) => picked.add(it.id));
+  document.querySelectorAll('.pick-box').forEach((b) => {
+    b.checked = picked.has(b.value);
+    const card = b.closest('.item');
+    if (card) card.classList.toggle('item-picked', b.checked);
+  });
+  renderBulk();
+};
+
+document.getElementById('bulkClear').onclick = () => {
+  picked.clear();
+  document.querySelectorAll('.pick-box').forEach((b) => {
+    b.checked = false;
+    const card = b.closest('.item');
+    if (card) card.classList.remove('item-picked');
+  });
+  renderBulk();
+};
+
+document.getElementById('bulkAdd').onclick = async () => {
+  if (!picked.size) return;
+  const btn = document.getElementById('bulkAdd');
+  btn.disabled = true;
+  const r = await api('/shared-lists/' + encodeURIComponent(cur.id) + '/to-mine', {
+    method: 'POST',
+    body: JSON.stringify({ itemIds: Array.from(picked) }),
+  });
+  btn.disabled = false;
+  if (r.error) { alert(r.error); return; }
+  const n = r.added;
+  picked.clear();
+  await refreshLists();
+  loadList();
+  alert(n > 0
+    ? `已把 ${n} 位加入我的本地记录${r.total - n > 0 ? `（另外 ${r.total - n} 位本来就在我的记录里）` : ''}。`
+    : '选的这几位本来就在我的本地记录里，没有重复添加。');
+};
+
+document.getElementById('bulkDel').onclick = async () => {
+  if (!picked.size) return;
+  const n = picked.size;
+  if (!confirm(`从本列表删除选中的 ${n} 位？\n\n原分享的清单文件不会被改动，删除后会另存成「原文件名（本地改动）」这份新列表。`)) return;
+  const r = await api('/shared-lists/' + encodeURIComponent(cur.id) + '/remove-items', {
+    method: 'POST',
+    body: JSON.stringify({ itemIds: Array.from(picked) }),
+  });
+  if (r.error) { alert(r.error); return; }
+  picked.clear();
+  await refreshLists();
+  cur = { kind: 'shared', id: r.listId, name: r.name };
+  updateTitle();
+  renderMenu();
+  loadList();
+};
+
+/* ---------------- 新增博主 ---------------- */
+document.getElementById('addForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  const old = btn.textContent;
+  const body = {
+    link: document.getElementById('link').value,
+    categories: Array.from(selectedCats),
+    reason: document.getElementById('reason').value,
+  };
+  btn.disabled = true;
+  btn.textContent = '解析博主主页中…（约 10 秒）';
+  try {
+    const r = await api('/creators', { method: 'POST', body: JSON.stringify(body) });
+    if (r.error) { alert(r.error); return; }
+    if (r.creator && r.creator.resolveState === 'failed') {
+      alert('已收录，但没解析出博主名字：' + (r.creator.resolveNote || '') + '\n可以点列表里那条的「解析博主昵称」重试。');
+    }
+    document.getElementById('addForm').reset();
+    selectedCats.clear(); renderCatBox();
+    document.getElementById('reasonCount').textContent = '0';
+    if (cur.kind !== 'mine') cur = { kind: 'mine', id: '', name: '我的本地记录/拉黑博主列表' };
+    await refreshLists();
+    updateTitle(); renderMenu();
+    loadList();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+};
+
+['filterCat', 'filterMarks', 'search', 'sort'].forEach((id) => {
+  document.getElementById(id).oninput = loadList;
+});
+['fromTime', 'toTime'].forEach((id) => {
+  document.getElementById(id).onchange = loadList;
+});
+document.getElementById('clearTime').onclick = () => {
+  document.getElementById('fromTime').value = '';
+  document.getElementById('toTime').value = '';
+  loadList();
+};
+document.getElementById('reload').onclick = loadList;
+
+// 理由字数计数（上限 100，与服务端同一口径）
+const reasonEl = document.getElementById('reason');
+const reasonCountEl = document.getElementById('reasonCount');
+reasonEl.addEventListener('input', () => { reasonCountEl.textContent = String(reasonEl.value.length); });
+
+/* ---------------- 我的抖音信息（默认折叠成一行） ---------------- */
+const meNick = document.getElementById('meNick');
+const meId = document.getElementById('meId');
+const meHome = document.getElementById('meHome');
+const meTip = document.getElementById('meTip');
+const meBody = document.getElementById('meBody');
+const meSummary = document.getElementById('meSummary');
+const meToggle = document.getElementById('meToggle');
+
+function renderMeSummary() {
+  const nick = (meNick.value || '').trim();
+  const id = (meId.value || '').trim();
+  if (!nick && !id && !(meHome.value || '').trim()) {
+    meSummary.textContent = '未填写（导出时文件名会用默认值）';
+    meSummary.classList.add('empty');
+    return;
+  }
+  meSummary.classList.remove('empty');
+  meSummary.textContent = [nick || '未填昵称', id].filter(Boolean).join(' · ');
+}
+
+meToggle.onclick = () => {
+  const open = meBody.hidden;
+  meBody.hidden = !open;
+  meToggle.textContent = open ? '收起' : '展开填写';
+};
+
+async function loadMe() {
+  const r = await api('/me');
+  const me = (r && r.me) || {};
+  meNick.value = me.douyinNickname || '';
+  meId.value = me.douyinId || '';
+  meHome.value = me.douyinHome || '';
+  renderMeSummary();
+}
+
+function meTipShow(text, bad) {
+  meTip.textContent = text;
+  meTip.style.color = bad ? '#d4380d' : '#52a852';
+  clearTimeout(meTipShow._t);
+  meTipShow._t = setTimeout(() => { meTip.textContent = ''; }, 3000);
+}
+
+document.getElementById('meSave').onclick = async () => {
+  const btn = document.getElementById('meSave');
+  btn.disabled = true;
+  const r = await api('/me/profile', {
+    method: 'POST',
+    body: JSON.stringify({ douyinNickname: meNick.value, douyinId: meId.value, douyinHome: meHome.value }),
+  });
+  btn.disabled = false;
+  if (r.error) { meTipShow(r.error, true); return; }
+  meNick.value = r.me.douyinNickname || '';
+  meId.value = r.me.douyinId || '';
+  meHome.value = r.me.douyinHome || '';
+  renderMeSummary();
+  meTipShow('已保存');
+};
+
+/* ---------------- 导出本地清单 ---------------- */
+const exportMask = document.getElementById('exportMask');
+const exportName = document.getElementById('exportName');
+const exportCount = document.getElementById('exportCount');
+let exportPayload = null;
+
+async function openExport() {
+  const r = await api('/export');
+  if (r.error) { alert(r.error); return; }
+  exportPayload = r;
+  const nick = r.owner.nickname || '未填昵称';
+  const did = r.owner.douyinId || '未填抖音号';
+  exportName.value = `${nick}_${did}_${stampBeijing(new Date())}`;
+  exportCount.textContent = `共 ${(r.creators || []).length} 位`;
+  exportMask.hidden = false;
+  setTimeout(() => { exportName.focus(); exportName.select(); }, 40);
+}
+
+function closeExport() { exportMask.hidden = true; exportPayload = null; }
+
+document.getElementById('btnExport').onclick = openExport;
+document.getElementById('exportCancel').onclick = closeExport;
+exportMask.addEventListener('click', (e) => { if (e.target === exportMask) closeExport(); });
+document.getElementById('exportDo').onclick = () => {
+  if (!exportPayload) return;
+  let name = safeFileName(exportName.value) || `我的拉黑清单_${stampBeijing(new Date())}`;
+  if (!/\.json$/i.test(name)) name += '.json';
+  const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  closeExport();
+};
+
+/* ---------------- 导入分享列表 ---------------- */
+document.getElementById('btnImport').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch (err) {
+    alert('这个文件不是合法的 JSON，打不开。');
+    e.target.value = '';
+    return;
+  }
+  const r = await api('/import', { method: 'POST', body: JSON.stringify({ fileName: file.name, data }) });
+  e.target.value = '';
+  if (r.error) { alert(r.error); return; }
+  await refreshLists();
+  // 导入后直接切到这份清单，方便马上看、马上勾选
+  switchTo({ kind: 'shared', id: r.listId, name: r.fileName });
+  const dupTip = r.duplicates ? `\n其中 ${r.duplicates} 位和你已有记录重复，标记次数已 +1。` : '';
+  alert(`已导入「${r.fileName}」，共 ${r.count} 位。${dupTip}`);
+};
+
+/* ---------------- 理由编辑弹窗 ---------------- */
+const reMask = document.getElementById('reasonEditMask');
+const reInput = document.getElementById('reInput');
+const reCountEl = document.getElementById('reCount');
+const reNameEl = document.getElementById('reName');
+let editingCreator = null;
+
+function openReasonEditor(c) {
+  hideReason();
+  editingCreator = c;
+  reNameEl.textContent = c.nickname || '';
+  reInput.value = c.reason || '';
+  reCountEl.textContent = String(reInput.value.length);
+  reMask.hidden = false;
+  setTimeout(() => reInput.focus(), 30);
+}
+
+function closeReasonEditor() {
+  reMask.hidden = true;
+  editingCreator = null;
+}
+
+reInput.addEventListener('input', () => { reCountEl.textContent = String(reInput.value.length); });
+document.getElementById('reCancel').onclick = closeReasonEditor;
+// 删除理由：先把编辑框里的文字全清空，再点保存才真正落库（等于删除这条理由）
+document.getElementById('reClear').onclick = () => {
+  reInput.value = '';
+  reCountEl.textContent = '0';
+  reInput.focus();
+};
+reMask.addEventListener('click', (e) => { if (e.target === reMask) closeReasonEditor(); });
+document.getElementById('reSave').onclick = async () => {
+  if (!editingCreator) return;
+  const btn = document.getElementById('reSave');
+  btn.disabled = true;
+  const r = await api('/reason', {
+    method: 'POST',
+    body: JSON.stringify({ creatorId: editingCreator.id, reason: reInput.value }),
+  });
+  btn.disabled = false;
+  if (r.error) { alert(r.error); return; }
+  closeReasonEditor();
+  loadList();
+};
+// Ctrl / ⌘ + Enter 快速保存
+reInput.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') document.getElementById('reSave').click();
+});
+
+/* ---------------- 避雷理由浮窗 ---------------- */
+const pop = document.getElementById('reasonPop');
+const popBody = document.getElementById('reasonPopBody');
+const popName = document.getElementById('reasonPopName');
+let popPinned = false;
+let popOwner = null;
+let popTimer = null;
+
+function isNarrow() { return window.matchMedia('(max-width: 600px)').matches; }
+
+// 桌面端贴在触发那一行下方；下方放不开就翻到上方。窄屏交给 CSS 做成底部卡片。
+function placePop(anchor) {
+  if (isNarrow()) {
+    pop.style.left = ''; pop.style.top = ''; pop.style.width = '';
+    return;
+  }
+  const r = anchor.getBoundingClientRect();
+  const w = Math.min(420, window.innerWidth - 32);
+  pop.style.width = w + 'px';
+  const ph = pop.offsetHeight || 160;
+  const left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - w - 8));
+  let top = r.bottom + 8;
+  if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function showReason(c, anchor, pinned) {
+  popName.textContent = c.nickname || '';
+  popBody.textContent = c.reason || '（这条没有填写避雷理由）';
+  popOwner = anchor;
+  pop.hidden = false;
+  placePop(anchor);
+  if (pinned) popPinned = true;
+}
+
+function hideReason() {
+  if (pop.hidden) { popPinned = false; popOwner = null; return; }
+  pop.hidden = true;
+  popPinned = false;
+  popOwner = null;
+}
+
+pop.addEventListener('mouseenter', () => clearTimeout(popTimer));
+pop.addEventListener('mouseleave', () => {
+  clearTimeout(popTimer);
+  if (popPinned) return;
+  popTimer = setTimeout(hideReason, 260);
+});
+document.getElementById('reasonPopClose').onclick = hideReason;
+document.addEventListener('click', (e) => {
+  if (pop.hidden) return;
+  if (pop.contains(e.target)) return;
+  if (popOwner && popOwner.contains(e.target)) return;
+  hideReason();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!reMask.hidden) { closeReasonEditor(); return; }
+  if (!exportMask.hidden) { closeExport(); return; }
+  hideReason();
+});
+window.addEventListener('resize', () => {
+  if (pop.hidden) return;
+  if (popPinned && popOwner) placePop(popOwner); else hideReason();
+});
+window.addEventListener('scroll', () => {
+  if (pop.hidden) return;
+  if (popPinned && popOwner) placePop(popOwner); else hideReason();
+}, true);
+
+// 防火墙自检：只有真发现问题才在页面顶上顶一条红条，别平时也吓人
+async function wireFirewallWarn() {
+  const bar = document.getElementById('fwWarn');
+  if (!bar) return;
+  let r = null;
+  try { r = await api('/net-check'); } catch (e) { return; }
+  if (!r || !r.warn) return;
+  document.getElementById('fwWarnText').textContent = r.warn;
+  bar.hidden = false;
+  document.getElementById('fwWarnClose').addEventListener('click', () => { bar.hidden = true; });
+}
+
+// 电脑版：把本机局域网地址显示出来，省得让人去开命令行查 ipconfig
+async function wireLanCard() {
+  const card = document.getElementById('lanCard');
+  if (!card) return;
+  let data = null;
+  try { data = await api('/lan-addr'); } catch (e) { data = null; }
+  const addrs = (data && data.addrs) || [];
+  if (!addrs.length) return;                 // 单机版 / 没有可用网卡时保持隐藏
+
+  const main = addrs[0];
+  const addrEl = document.getElementById('lanAddr');
+  addrEl.textContent = main.address + ':' + (data.port || 3000);
+  card.hidden = false;
+
+  const hint = document.getElementById('lanHint');
+  const others = addrs.slice(1).map((a) => a.address + ':' + (data.port || 3000) + '（' + a.iface + '）');
+  if (others.length) {
+    hint.textContent += ' 本机还有这些地址：' + others.join('、') + '。哪个能连上就用哪个。';
+  }
+
+  const tip = document.getElementById('lanTip');
+  document.getElementById('lanCopy').addEventListener('click', async () => {
+    const text = addrEl.textContent.trim();
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (e) { ok = false; }
+    if (!ok) {
+      // http:// 页面里 navigator.clipboard 不可用，退回老办法
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+    }
+    tip.textContent = ok ? '已复制' : '复制失败，手动选中复制吧';
+    setTimeout(() => { tip.textContent = ''; }, 2500);
+  });
+}
+
+(async () => {
+  await ensureGuest();
+  await loadCategories();
+  await loadMe();
+  await refreshLists();
+  updateTitle();
+  await loadList();
+  wireLanCard();
+  wireFirewallWarn();
+})();
+</script>
+</body>
+</html>
