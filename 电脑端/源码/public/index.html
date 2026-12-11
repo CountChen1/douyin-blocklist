@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抖音博主避雷列表站</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🛡️ 抖音博主避雷列表站</div>
+    <div class="sub">
+      站点本地标记计数，存放主页链接，仅供社区参考，暂未开发云端入口。<br />
+      本站全程在本机运行，数据只存本机，不上传、不抓取云端（只有点「解析昵称 / 交给管家拉黑」时才会去访问抖音），也不读取抖音账号的黑名单；这里的清单是你自己保存的名单，和抖音账号里实际已拉黑的列表不是一回事，避雷理由仅供参考，真伪自行辨别。<br />
+      拉黑博主行为仅代表个人观点，不上升到群体高度，分享拉黑的博主这一行为不造成侵权。
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 防火墙自检：只有发现问题时才出现 -->
+    <div class="alert-bar" id="fwWarn" hidden>
+      <span class="alert-icon">⚠</span>
+      <span class="alert-text" id="fwWarnText"></span>
+      <button id="fwWarnClose" type="button" class="btn small">知道了</button>
+    </div>
+    <!-- 电脑版专用：显示本机局域网地址，手机同步直接照抄 -->
+    <section class="card lan-card" id="lanCard" hidden>
+      <div class="lan-row">
+        <span class="lan-label">手机同步地址</span>
+        <span class="lan-addr" id="lanAddr">—</span>
+        <button id="lanCopy" type="button" class="btn small">复制</button>
+        <span class="lan-tip" id="lanTip"></span>
+      </div>
+      <div class="lan-hint" id="lanHint">在手机单机版的「局域网同步」里填这个地址，手机和电脑要连同一个 WiFi。</div>
+    </section>
+    <!-- 我的抖音信息：默认收成一行，点「展开填写」再填 -->
+    <section class="card me-card">
+      <div class="me-head">
+        <h2>我的抖音信息（导出清单时署名，也是默认文件名）</h2>
+        <span id="meSummary" class="me-summary">未填写</span>
+        <button id="meToggle" type="button" class="btn small">展开填写</button>
+      </div>
+      <div id="meBody" class="me-grid" hidden>
+        <label>我的抖音昵称
+          <input id="meNick" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="如：老王" />
+        </label>
+        <label>我的抖音号
+          <input id="meId" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="如：laowang888" />
+        </label>
+        <label class="me-wide">我的主页链接
+          <input id="meHome" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="https://www.douyin.com/user/MS4w..." />
+        </label>
+        <div class="me-actions">
+          <button id="meSave" type="button" class="btn primary">保存我的信息</button>
+          <span id="meTip" class="me-tip"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 收录表单 -->
+    <section class="card">
+      <h2>添加我要拉黑的博主（粘贴视频分享链接或博主主页链接）</h2>
+      <form id="addForm" class="form-grid" autocomplete="off">
+        <label>链接
+          <input id="link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.douyin.com/user/xxxx 或分享口令链接" />
+        </label>
+        <label>分类（可多选）
+          <div id="catBox" class="chips"></div>
+        </label>
+        <label>避雷理由 / 证据备注 <span class="limit-tip">（上限 <b>100</b> 字，已写 <span id="reasonCount">0</span> 字）</span>
+          <textarea id="reason" rows="3" maxlength="100" autocomplete="off" spellcheck="false" placeholder="如：反复虚假带货、搬运抄袭等"></textarea>
+        </label>
+        <button type="submit" class="btn primary">加入拉黑清单</button>
+      </form>
+    </section>
+
+    <!-- 清单文件操作 -->
+    <section class="card ops">
+      <div class="list-switch export-switch">
+        <button id="btnExport" type="button" class="btn" title="选择要导出的列表">
+          <span id="btnExportName">导出清单</span><span class="caret">▾</span>
+        </button>
+        <div id="exportMenu" class="lists-menu export-menu" hidden></div>
+      </div>
+      <button id="btnImport" type="button" class="btn">导入分享列表</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden />
+      <span class="ops-hint">导出为 JSON 文件，方便发给别人。点「导出清单」先选列表：我自己的记录，或任意一份导入的清单（改过的那份就是加了「（本地改动）」的副本）；导入的清单单独存档，在列表下拉里切换查看，不会并进我的本地记录。</span>
+    </section>
+
+    <!-- 局域网同步：只在单机版显示，电脑版看不到 -->
+    <section class="card sync-card" id="syncCard" hidden>
+      <h2>和电脑互相同步（同一个 WiFi 下）</h2>
+      <div class="sync-row">
+        <input id="syncAddr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="电脑地址，如 192.168.8.181:3000" />
+        <button id="syncBtn" type="button" class="btn primary">立即双向同步</button>
+      </div>
+      <div class="sync-hint">
+        电脑上要开着站点，手机和电脑连同一个 WiFi。点一下，双方互相补齐对方没有的博主：
+        加入清单的时间按对方的时间记，两边都有的直接跳过，不会重复。
+        <span id="syncMsg" class="sync-msg"></span>
+      </div>
+    </section>
+
+    <!-- 筛选栏 -->
+    <section class="card filters">
+      <div class="list-switch">
+        <button id="btnLists" type="button" class="btn list-btn" title="切换列表">
+          <span id="btnListsName">我的本地记录/拉黑博主列表</span><span class="caret">▾</span>
+        </button>
+        <div id="listsMenu" class="lists-menu" hidden></div>
+      </div>
+      <select id="filterCat"><option value="">全部分类</option></select>
+      <select id="filterMarks">
+        <option value="">全部标记次数</option>
+        <option value="lt50">标记次数 小于 50</option>
+        <option value="lt200">标记次数 小于 200</option>
+        <option value="lt500">标记次数 小于 500</option>
+        <option value="lt1000">标记次数 小于 1000</option>
+        <option value="gt2000">标记次数 大于 2000</option>
+      </select>
+      <input id="search" type="text" autocomplete="off" spellcheck="false" placeholder="搜索博主昵称 / 标识 / 理由" />
+      <select id="sort">
+        <option value="time_desc">按添加时间：新 → 旧</option>
+        <option value="time_asc">按添加时间：旧 → 新</option>
+        <option value="name_asc">按博主名称：A → Z</option>
+        <option value="name_desc">按博主名称：Z → A</option>
+        <option value="marks">按标记次数：多 → 少</option>
+      </select>
+      <div class="time-range">
+        <span class="time-range-label">添加时间段</span>
+        <input id="fromTime" type="datetime-local" step="60" autocomplete="off" title="起始时间（精确到分钟）" />
+        <span class="time-sep">至</span>
+        <input id="toTime" type="datetime-local" step="60" autocomplete="off" title="结束时间（精确到分钟）" />
+        <button id="clearTime" type="button" class="btn small">清空时间段</button>
+      </div>
+      <button id="reload" class="btn">刷新</button>
+      <button id="btnResolveAll" class="btn" type="button" hidden>自动解析未解析的博主</button>
+      <span id="resolveTip" class="resolve-tip"></span>
+      <button id="btnBlockAll" class="btn primary" type="button" hidden>一键拉黑（自动）</button>
+      <label id="blockHeadlessWrap" class="block-headless" hidden>
+        <input id="blockHeadless" type="checkbox" checked /> 后台静默（不弹浏览器窗口）
+      </label>
+      <span id="blockCaptchaHint" class="block-hint" hidden>可能撞上抖音图形验证码：遇到就取消勾选「后台静默」，在可见窗口里手动过一下</span>
+      <span id="blockTip" class="resolve-tip"></span>
+    </section>
+
+    <!-- 一键拉黑执行日志 -->
+    <section class="card" id="blockLogCard" hidden>
+      <div class="alert-bar" id="blockAlert" hidden>
+        <span class="alert-icon">!</span>
+        <div class="alert-text" id="blockAlertText"></div>
+        <button id="btnBlockRetryVisible" class="btn" type="button">取消静默并重试</button>
+      </div>
+      <div class="list-head">
+        <h2>一键拉黑 · 执行日志</h2>
+        <button id="btnBlockStop" class="btn small" type="button" hidden>停止</button>
+      </div>
+      <pre id="blockLog" class="block-log"></pre>
+    </section>
+
+    <!-- 清单 -->
+    <section class="card">
+      <!-- 列表名只在上面筛选栏的按钮里显示，这里不再重复 -->
+      <div class="list-head">
+        <span id="countTip"></span>
+      </div>
+      <p id="listNote" class="list-note">请点击博主主页链接或抖音APP内打开自行验证博主是否被拉黑，此站点仅提供抖音博主主页跳转链接。</p>
+      <div id="bulkBar" class="bulk-bar" hidden>
+        <span id="bulkCount" class="bulk-count">已选 0 位</span>
+        <button id="bulkAll" type="button" class="btn small">全选</button>
+        <button id="bulkAdd" type="button" class="btn small primary">添加到我的本地记录</button>
+        <button id="bulkDel" type="button" class="btn small danger">从本列表删除</button>
+        <button id="bulkClear" type="button" class="btn small">取消选择</button>
+      </div>
+      <div id="list" class="list"></div>
+      <div id="empty" class="empty" hidden>暂无收录，粘贴上面的链接添加第一位博主。</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    本站不自动拉黑、不读取抖音账号黑名单，清单只存本机、不上传云端；这里记的名单不等于账号里实际已拉黑的列表，屏蔽操作请在抖音 App 内手动完成。看法和去留都由你自己定。
+  </footer>
+
+  <!-- 导出清单弹窗 -->
+  <div id="exportMask" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <span class="modal-title">导出清单</span>
+        <span id="exportCount" class="modal-name"></span>
+      </div>
+      <label class="modal-field">文件名（可以直接改）
+        <input id="exportName" type="text" autocomplete="off" spellcheck="false" />
+      </label>
+      <div class="modal-tip">格式是 JSON（.json）：纯文本、UTF-8，中文不乱码，对方用「导入分享列表」就能原样还原分类、理由和标记次数。</div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="exportCancel">取消</button>
+        <button type="button" class="btn primary" id="exportDo">下载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 避雷理由编辑弹窗 -->
+  <div id="reasonEditMask" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <span class="modal-title">编辑避雷理由</span>
+        <span id="reName" class="modal-name"></span>
+      </div>
+      <textarea id="reInput" rows="4" maxlength="100" autocomplete="off" spellcheck="false"
+        placeholder="如：反复虚假带货、搬运抄袭等"></textarea>
+      <div class="modal-tip">上限 <b>100</b> 字，已写 <span id="reCount">0</span> 字；清空后保存即删除理由</div>
+      <div class="modal-actions">
+        <button type="button" class="btn danger" id="reClear">删除理由</button>
+        <button type="button" class="btn" id="reCancel">取消</button>
+        <button type="button" class="btn primary" id="reSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 避雷理由浮窗：电脑悬停/单击唤出，手机点击唤出；里面的文字可以直接选中、右键复制 -->
+  <div id="reasonPop" class="reason-pop" hidden>
+    <div class="reason-pop-head">
+      <span class="reason-pop-title">避雷理由</span>
+      <span id="reasonPopName" class="reason-pop-name"></span>
+      <button id="reasonPopClose" class="reason-pop-close" type="button" aria-label="关闭">×</button>
+    </div>
+    <div id="reasonPopBody" class="reason-pop-body"></div>
+    <div class="reason-pop-foot">文字可直接选中复制；手机上长按文字即可复制</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
