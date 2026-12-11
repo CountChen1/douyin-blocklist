@@ -16,6 +16,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 BASE = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+if getattr(sys, "frozen", False) and (BASE.parent / "blacklist.json").exists():  # onedir 布局：程序在 runtime 下，数据仍在工程根
+    BASE = BASE.parent
 sys.path.insert(0, str(BASE))
 
 from douyin_blocker import load_items, now_str, upsert, append_log  # noqa: E402
