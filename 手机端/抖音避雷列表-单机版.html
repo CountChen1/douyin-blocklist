@@ -88,9 +88,11 @@ textarea { resize: vertical; }
 #meBody[hidden] { display: none; }
 
 /* 所有列表下拉 */
-.list-switch { position: relative; flex: 1 1 100%; }
-.list-btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-.list-btn .caret { font-size: 11px; color: #999; }
+.list-switch { position: relative; flex: 1 1 100%; min-width: 0; max-width: 100%; }
+/* 按钮宽度是原来（107px 左右）的 5 倍，按钮上直接显示当前列表名，名字太长就省略号 */
+.list-btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; width: 537px; max-width: 100%; }
+#btnListsName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.list-btn .caret { flex: none; margin-left: auto; font-size: 20px; line-height: 1; color: #8a8f99; }
 .lists-menu { position: absolute; z-index: 40; left: 0; top: calc(100% + 6px); width: min(520px, 100%);
   max-height: 60vh; overflow: auto; background: #fff; border: 1px solid #e6e8ec; border-radius: 12px;
   box-shadow: 0 12px 32px rgba(0,0,0,.16); padding: 6px; }
@@ -111,6 +113,22 @@ textarea { resize: vertical; }
 .lm-del { flex: none; border: 0; background: transparent; color: #b0b4bb; font-size: 16px; cursor: pointer;
   padding: 4px 8px; border-radius: 6px; line-height: 1; }
 .lm-del:hover { color: #d4380d; background: #fff1f0; }
+/* 删除历史记录：默认折叠，展开后每份一行，右侧「还原」 */
+.lm-hist-wrap { border-top: 1px solid #f0f2f5; margin-top: 4px; padding-top: 2px; }
+.lm-hist-toggle { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; border: 0;
+  background: transparent; border-radius: 8px; padding: 9px 10px; font-size: 12px; color: #8a8f99; cursor: pointer; }
+.lm-hist-toggle:hover { background: #f5f6f8; color: #1f2329; }
+.lm-caret { flex: none; margin-left: 4px; font-size: 11px; color: #b0b4bb; }
+.lm-hist { padding: 0 6px 6px; }
+.lm-hist-row { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 8px; }
+.lm-hist-row:hover { background: #f7f8fa; }
+.lm-hist-main { flex: 1; min-width: 0; }
+.lm-hist-main .lm-file { display: block; font-size: 12px; color: #6b7280; }
+.lm-hist-time { display: block; font-size: 11px; color: #b0b4bb; margin-top: 2px; }
+.lm-undo { flex: none; border: 1px solid #ffd6d7; background: #fff; color: #d4380d; font-size: 12px;
+  padding: 3px 10px; border-radius: 999px; cursor: pointer; }
+.lm-undo:hover { background: #fff1f0; }
+.lm-undo:disabled { opacity: .5; cursor: default; }
 
 /* 多选批量操作条 */
 .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -2px 0 12px;
@@ -131,6 +149,11 @@ textarea { resize: vertical; }
 
 /* 清单文件操作 */
 .ops { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* 导出清单：按钮 + 下拉选列表，跟筛选栏那个列表下拉同一套样式 */
+.export-switch { flex: 0 0 auto; }
+.export-switch .caret { margin-left: 2px; font-size: 14px; color: #8a8f99; }
+/* 导出下拉固定宽度：不能被窄屏那条 .lists-menu{width:100%} 压成按钮那么窄 */
+.lists-menu.export-menu { width: 360px; max-width: 92vw; }
 .ops-hint { flex: 1 1 100%; font-size: 12px; color: #999; }
 
 /* 局域网同步（只在单机版出现） */
@@ -248,6 +271,41 @@ textarea { resize: vertical; }
 }
 .app-btn { border-color: #fe2c55; color: #fe2c55; }
 
+/* 批量解析：按钮旁边的进度 / 结果提示 */
+.resolve-tip{
+  font-size:12px;
+  color:#6b7280;
+  line-height:1.5;
+  max-width:420px;
+}
+
+/* 一键拉黑：按钮旁的开关、执行日志、每条记录的拉黑状态 */
+.block-headless { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #6b7280; cursor: pointer; }
+.block-headless input { width: 14px; height: 14px; min-width: 0; margin: 0; }
+.block-log {
+  margin: 0;
+  max-height: 260px;
+  overflow: auto;
+  background: #0c0e13;
+  color: #c8cfdb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: 12px/1.7 "Consolas", "Cascadia Mono", monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.block-note { font-size: 12px; margin-top: 6px; color: #6b7280; }
+.block-note.block-blocked { color: #0f7b3f; }
+.block-note.block-muted { color: #0d6efd; }
+.block-note.block-failed { color: #d4380d; }
+/* 一键拉黑：按钮旁的说明 + 撞码告警条 */
+.block-hint { font-size: 12px; line-height: 1.6; color: #b45309; background: #fff8e6; border: 1px solid #f5d78e; border-radius: 6px; padding: 4px 8px; max-width: none; flex: 0 0 auto; white-space: nowrap; }
+.block-hint[hidden] { display: none; }
+/* 窗口窄到装不下一行时才允许折行，正常宽度保持一行 */
+@media (max-width: 1000px) { .block-hint { white-space: normal; flex: 1 1 auto; } }
+#blockAlert { margin-bottom: 12px; }
+#blockAlert .alert-text strong { color: #c0392b; }
+#btnBlockRetryVisible { flex: 0 0 auto; align-self: center; background: #d9363e; border-color: #d9363e; color: #fff; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -255,7 +313,7 @@ textarea { resize: vertical; }
     <div class="brand">🛡️ 抖音博主避雷列表站</div>
     <div class="sub">
       站点本地标记计数，存放主页链接，仅供社区参考，暂未开发云端入口。<br />
-      本站点在本地运行，不代表抖音官方数据，避雷理由仅供参考，真伪自行辨别。<br />
+      本站全程在本机运行，数据只存本机，不上传、不抓取云端（只有点「解析昵称 / 交给管家拉黑」时才会去访问抖音），也不读取抖音账号的黑名单；这里的清单是你自己保存的名单，和抖音账号里实际已拉黑的列表不是一回事，避雷理由仅供参考，真伪自行辨别。<br />
       拉黑博主行为仅代表个人观点，不上升到群体高度，分享拉黑的博主这一行为不造成侵权。
     </div>
   </header>
@@ -320,10 +378,15 @@ textarea { resize: vertical; }
 
     <!-- 清单文件操作 -->
     <section class="card ops">
-      <button id="btnExport" type="button" class="btn">导出本地清单</button>
+      <div class="list-switch export-switch">
+        <button id="btnExport" type="button" class="btn" title="选择要导出的列表">
+          <span id="btnExportName">导出清单</span><span class="caret">▾</span>
+        </button>
+        <div id="exportMenu" class="lists-menu export-menu" hidden></div>
+      </div>
       <button id="btnImport" type="button" class="btn">导入分享列表</button>
       <input id="importFile" type="file" accept=".json,application/json" hidden />
-      <span class="ops-hint">导出为 JSON 文件，方便发给别人；导入的清单单独存档，在「所有列表」里切换查看，不会并进我的本地记录。</span>
+      <span class="ops-hint">导出为 JSON 文件，方便发给别人。点「导出清单」先选列表：我自己的记录，或任意一份导入的清单（改过的那份就是加了「（本地改动）」的副本）；导入的清单单独存档，在列表下拉里切换查看，不会并进我的本地记录。</span>
     </section>
 
     <!-- 局域网同步：只在单机版显示，电脑版看不到 -->
@@ -343,7 +406,9 @@ textarea { resize: vertical; }
     <!-- 筛选栏 -->
     <section class="card filters">
       <div class="list-switch">
-        <button id="btnLists" type="button" class="btn list-btn">所有列表 <span class="caret">▾</span></button>
+        <button id="btnLists" type="button" class="btn list-btn" title="切换列表">
+          <span id="btnListsName">我的本地记录/拉黑博主列表</span><span class="caret">▾</span>
+        </button>
         <div id="listsMenu" class="lists-menu" hidden></div>
       </div>
       <select id="filterCat"><option value="">全部分类</option></select>
@@ -371,12 +436,34 @@ textarea { resize: vertical; }
         <button id="clearTime" type="button" class="btn small">清空时间段</button>
       </div>
       <button id="reload" class="btn">刷新</button>
+      <button id="btnResolveAll" class="btn" type="button" hidden>自动解析未解析的博主</button>
+      <span id="resolveTip" class="resolve-tip"></span>
+      <button id="btnBlockAll" class="btn primary" type="button" hidden>一键拉黑（自动）</button>
+      <label id="blockHeadlessWrap" class="block-headless" hidden>
+        <input id="blockHeadless" type="checkbox" checked /> 后台静默（不弹浏览器窗口）
+      </label>
+      <span id="blockCaptchaHint" class="block-hint" hidden>可能撞上抖音图形验证码：遇到就取消勾选「后台静默」，在可见窗口里手动过一下</span>
+      <span id="blockTip" class="resolve-tip"></span>
+    </section>
+
+    <!-- 一键拉黑执行日志 -->
+    <section class="card" id="blockLogCard" hidden>
+      <div class="alert-bar" id="blockAlert" hidden>
+        <span class="alert-icon">!</span>
+        <div class="alert-text" id="blockAlertText"></div>
+        <button id="btnBlockRetryVisible" class="btn" type="button">取消静默并重试</button>
+      </div>
+      <div class="list-head">
+        <h2>一键拉黑 · 执行日志</h2>
+        <button id="btnBlockStop" class="btn small" type="button" hidden>停止</button>
+      </div>
+      <pre id="blockLog" class="block-log"></pre>
     </section>
 
     <!-- 清单 -->
     <section class="card">
+      <!-- 列表名只在上面筛选栏的按钮里显示，这里不再重复 -->
       <div class="list-head">
-        <h2 id="listTitle">我的本地记录/拉黑博主列表</h2>
         <span id="countTip"></span>
       </div>
       <p id="listNote" class="list-note">请点击博主主页链接或抖音APP内打开自行验证博主是否被拉黑，此站点仅提供抖音博主主页跳转链接。</p>
@@ -393,14 +480,14 @@ textarea { resize: vertical; }
   </main>
 
   <footer class="footer">
-    本站不自动拉黑、不读取抖音账号黑名单；屏蔽操作请在抖音 App 内手动完成。被标注方可通过申诉入口申请复核。
+    本站不自动拉黑、不读取抖音账号黑名单，清单只存本机、不上传云端；这里记的名单不等于账号里实际已拉黑的列表，屏蔽操作请在抖音 App 内手动完成。看法和去留都由你自己定。
   </footer>
 
   <!-- 导出清单弹窗 -->
   <div id="exportMask" class="modal-mask" hidden>
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <span class="modal-title">导出本地拉黑清单</span>
+        <span class="modal-title">导出清单</span>
         <span id="exportCount" class="modal-name"></span>
       </div>
       <label class="modal-field">文件名（可以直接改）
@@ -684,17 +771,32 @@ textarea { resize: vertical; }
     if (parts[0] === 'lan-addr') return { body: { port: 0, addrs: [] } };
     // 浏览器里查不了防火墙，单机版不需要这条提醒
     if (parts[0] === 'net-check') return { body: { firewallOn: false, ruleFound: true, checked: false, warn: '' } };
+    // 手机上没有浏览器解析器，批量解析做不了：回一句实话，前端会把按钮藏起来
+    if (parts[0] === 'resolve-status' || parts[0] === 'resolve-pending') {
+      return { body: { unsupported: true, pending: 0, running: false, total: 0, done: 0, ok: 0, failed: 0 } };
+    }
+    if (parts[0] === 'resolve-stop') return { body: { ok: true, unsupported: true } };
+    // 一键拉黑要本机有个能在后台点鼠标的电脑，手机单机版做不到：全部回 unsupported，前端藏按钮
+    if (parts[0] === 'blocker') {
+      return { body: { ok: true, unsupported: true, ready: false, running: false, lines: [], next: 0, total: 0, done: 0, ok: 0, fail: 0 } };
+    }
 
     if (parts[0] === 'lists') {
+      const alive = db.shared.filter((l) => !Number(l.deletedAt));
+      const dead = db.shared.filter((l) => Number(l.deletedAt))
+        .sort((a, b) => Number(b.deletedAt) - Number(a.deletedAt)).slice(0, 10);
+      const shape = (l) => ({
+        id: l.id, fileName: l.fileName, ownerNickname: l.owner.nickname || '',
+        ownerDouyinId: l.owner.douyinId || '', exportedAt: l.exportedAt || 0,
+        importedAt: l.importedAt, count: l.items.length, derived: !!l.derived, parentId: l.parentId || '',
+        deletedAt: Number(l.deletedAt) || 0,
+      });
       return {
         body: {
           mine: db.creators.filter((c) => c.markedAt && c.status !== 'removed').length,
           removed: db.removed.length,
-          shared: db.shared.map((l) => ({
-            id: l.id, fileName: l.fileName, ownerNickname: l.owner.nickname || '',
-            ownerDouyinId: l.owner.douyinId || '', exportedAt: l.exportedAt || 0,
-            importedAt: l.importedAt, count: l.items.length, derived: !!l.derived, parentId: l.parentId || '',
-          })),
+          shared: alive.map(shape),
+          deleted: dead.map(shape),
         },
       };
     }
@@ -777,6 +879,7 @@ textarea { resize: vertical; }
             id: uid('rr'), creatorId: c.id, nickname: c.nickname, secUid: c.secUid || '',
             externalKey: c.externalKey || '', visitUrl: visitUrlOf(c), categories: (c.cats || []).slice(),
             reason: c.reason || '', markedAt: c.markedAt || 0, removedAt: Date.now(),
+            sourceListId: '', sourceListName: '我的本地记录/拉黑博主列表',
           });
         }
         c.markedAt = 0;
@@ -820,6 +923,7 @@ textarea { resize: vertical; }
           externalKey: r.externalKey || '', visitUrl: r.visitUrl || '',
           categories: r.categories || [], reason: r.reason || '',
           markedAt: r.markedAt || 0, removedAt: r.removedAt, markCount: c ? markCountOf(c) : 0,
+          sourceListId: r.sourceListId || '', sourceListName: r.sourceListName || '我的本地记录/拉黑博主列表',
         };
       });
       const list = queryList(rows, sp, (c) => c.removedAt || 0);
@@ -829,12 +933,89 @@ textarea { resize: vertical; }
     if (parts[0] === 'restore' && method === 'POST') {
       const rec = db.removed.find((r) => r.id === body.recordId);
       if (!rec) return { status: 404, body: { error: '移除记录不存在' } };
-      const c = findCreator(rec.creatorId);
-      if (!c) return { status: 400, body: { error: '这条博主的记录已经不在库里，没法恢复' } };
+
+      // 从别人分享的清单里删掉的：放回那份清单（清单被删过就一起还原）
+      if (rec.sourceListId) {
+        const list = db.shared.find((l) => l.id === rec.sourceListId);
+        if (list) {
+          const wasDeleted = !!Number(list.deletedAt);
+          list.items.push({
+            id: uid('si'), nickname: rec.nickname || '未命名博主', secUid: rec.secUid || '',
+            externalKey: rec.externalKey || '', visitUrl: rec.visitUrl || '',
+            categories: (rec.categories || []).slice(), reason: rec.reason || '',
+            markedAt: rec.markedAt || 0, markCount: 1,
+          });
+          list.deletedAt = 0;
+          db.removed = db.removed.filter((r) => r.id !== rec.id);
+          save();
+          return { body: { target: 'shared', listId: list.id, listName: list.fileName, listWasDeleted: wasDeleted } };
+        }
+        // 原清单已经清掉了：退回我的本地记录
+        let c = rec.creatorId ? findCreator(rec.creatorId) : null;
+        if (!c) {
+          c = {
+            id: uid('c'), externalKey: rec.externalKey || '', secUid: rec.secUid || '',
+            rawLink: rec.visitUrl || '', nickname: text(rec.nickname || '未命名博主').slice(0, 40),
+            reason: text(rec.reason).slice(0, REASON_MAX), status: 'active', resolveState: '',
+            resolveNote: '', markBonus: 0, createdAt: Date.now(), markedAt: 0, cats: [],
+          };
+          db.creators.push(c);
+        }
+        (rec.categories || []).forEach((x) => addCat(c, x));
+        c.markedAt = Date.now();
+        db.removed = db.removed.filter((r) => r.id !== rec.id);
+        save();
+        return {
+          body: {
+            target: 'mine', listName: rec.sourceListName || '',
+            note: `原清单「${rec.sourceListName || '未知'}」已经不在列表里了，这条给你放回「我的本地记录」了。`,
+          },
+        };
+      }
+
+      const c = findCreator(rec.creatorId) || (() => {
+        const fresh = {
+          id: uid('c'), externalKey: rec.externalKey || '', secUid: rec.secUid || '',
+          rawLink: rec.visitUrl || '', nickname: text(rec.nickname || '未命名博主').slice(0, 40),
+          reason: text(rec.reason).slice(0, REASON_MAX), status: 'active', resolveState: '',
+          resolveNote: '', markBonus: 0, createdAt: Date.now(), markedAt: 0, cats: [],
+        };
+        db.creators.push(fresh);
+        return fresh;
+      })();
       c.markedAt = Date.now();
       db.removed = db.removed.filter((r) => r.id !== rec.id);
       save();
-      return { body: { creator: shapeCreator(c) } };
+      const srcName = text(rec.sourceListName || '');
+      return {
+        body: {
+          target: 'mine', listName: srcName,
+          note: srcName && srcName.indexOf('我的本地记录') !== 0
+            ? `原清单「${srcName}」已经不在列表里了，这条给你放回「我的本地记录」了。`
+            : '',
+          creator: shapeCreator(c),
+        },
+      };
+    }
+
+    // 彻底删除：连博主档案一起删（分类等信息都在档案里），移除留档一并清掉
+    if (parts[0] === 'removed' && parts[1] === 'delete' && method === 'POST') {
+      const rec = db.removed.find((r) => r.id === body.recordId);
+      if (!rec) return { status: 404, body: { error: '移除记录不存在' } };
+      // 来自别人分享清单的：只清这条留档，不动我的档案
+      if (rec.sourceListId) {
+        db.removed = db.removed.filter((r) => r.id !== rec.id);
+        save();
+        return { body: { ok: true, creatorId: '', nickname: rec.nickname || '', sharedOnly: true } };
+      }
+      const cid = rec.creatorId || '';
+      if (cid) {
+        db.creators = db.creators.filter((c) => c.id !== cid);
+        db.removed = db.removed.filter((r) => r.creatorId !== cid);
+      }
+      db.removed = db.removed.filter((r) => r.id !== rec.id);
+      save();
+      return { body: { ok: true, creatorId: cid, nickname: rec.nickname || '' } };
     }
 
     if (parts[0] === 'shared-lists') {
@@ -877,29 +1058,53 @@ textarea { resize: vertical; }
         const ids = Array.isArray(body.itemIds) ? body.itemIds.map(String) : [];
         if (!ids.length) return { status: 400, body: { error: '先选择要删除的博主' } };
         const keep = list.items.filter((it) => !ids.includes(it.id));
+        const dropped = list.items.filter((it) => ids.includes(it.id));
         if (keep.length === list.items.length) return { status: 400, body: { error: '选中的条目不在本列表里' } };
 
-        if (list.derived) {
+        let target = list;
+        if (!list.derived) {
+          const base = text(list.originName || list.fileName || '分享的清单').replace(/\.json$/i, '');
+          const newName = base + '（本地改动）';
+          target = {
+            id: uid('s'), fileName: newName, owner: list.owner, exportedAt: list.exportedAt || 0,
+            importedAt: Date.now(), derived: true, parentId: list.id, originName: base,
+            items: keep.map((it) => Object.assign({}, it)),
+          };
+          db.shared.unshift(target);
+        } else {
           list.items = keep;
-          save();
-          return { body: { listId, name: list.fileName, created: false } };
         }
-        const base = text(list.originName || list.fileName || '分享的清单').replace(/\.json$/i, '');
-        const newName = base + '（本地改动）';
-        const copy = {
-          id: uid('s'), fileName: newName, owner: list.owner, exportedAt: list.exportedAt || 0,
-          importedAt: Date.now(), derived: true, parentId: list.id, originName: base,
-          items: keep.map((it) => Object.assign({}, it)),
-        };
-        db.shared.unshift(copy);
+
+        // 删掉的每条进「我的移除记录」，记下来源清单，供「恢复到原列表」用
+        dropped.forEach((it) => {
+          const existing = it.secUid
+            ? db.removed.find((r) => r.secUid === it.secUid)
+            : (it.externalKey ? db.removed.find((r) => r.externalKey === it.externalKey) : null);
+          if (existing) {
+            existing.sourceListId = target.id;
+            existing.sourceListName = target.fileName;
+            existing.removedAt = Date.now();
+            return;
+          }
+          const local = (it.secUid && db.creators.find((c) => c.secUid === it.secUid))
+            || (it.externalKey && db.creators.find((c) => c.externalKey === it.externalKey))
+            || (it.visitUrl && db.creators.find((c) => c.rawLink === it.visitUrl)) || null;
+          db.removed.push({
+            id: uid('rr'), creatorId: local ? local.id : '', nickname: it.nickname || '未命名博主',
+            secUid: it.secUid || '', externalKey: it.externalKey || '', visitUrl: it.visitUrl || '',
+            categories: (it.categories || []).slice(), reason: it.reason || '',
+            markedAt: it.markedAt || 0, removedAt: Date.now(),
+            sourceListId: target.id, sourceListName: target.fileName,
+          });
+        });
         save();
-        return { body: { listId: copy.id, name: newName, created: true } };
+        return { body: { listId: target.id, name: target.fileName, created: target !== list, removed: dropped.length } };
       }
 
       if (method === 'GET' && !listId) {
         return {
           body: {
-            lists: db.shared.map((l) => ({
+            lists: db.shared.filter((l) => !Number(l.deletedAt)).map((l) => ({
               id: l.id, fileName: l.fileName, ownerNickname: l.owner.nickname || '',
               ownerDouyinId: l.owner.douyinId || '', ownerHome: l.owner.home || '',
               exportedAt: l.exportedAt || 0, importedAt: l.importedAt, count: l.items.length,
@@ -912,6 +1117,7 @@ textarea { resize: vertical; }
       if (method === 'GET' && listId) {
         const l = db.shared.find((x) => x.id === listId);
         if (!l) return { status: 404, body: { error: '清单不存在' } };
+        if (Number(l.deletedAt)) return { status: 404, body: { error: '这份清单在删除历史里，先还原再打开' } };
         const items = l.items.map((it) => ({
           id: it.id, nickname: it.nickname, secUid: it.secUid || '', externalKey: it.externalKey || '',
           visitUrl: it.visitUrl || '', categories: it.categories || [], reason: it.reason || '',
@@ -933,10 +1139,27 @@ textarea { resize: vertical; }
       }
 
       if ((method === 'DELETE' || method === 'POST') && listId) {
-        if (!db.shared.some((l) => l.id === listId)) return { status: 404, body: { error: '清单不存在' } };
-        db.shared = db.shared.filter((l) => l.id !== listId);
+        const l = db.shared.find((x) => x.id === listId);
+        if (!l) return { status: 404, body: { error: '清单不存在' } };
+        // 还原一份删掉的清单
+        if (parts[2] === 'restore') {
+          l.deletedAt = 0;
+          l.importedAt = Date.now();
+          save();
+          return { body: { restored: true, listId, name: l.fileName } };
+        }
+        if (method === 'POST' && parts[2] !== 'delete') return { status: 404, body: { error: '接口不存在' } };
+        // 软删除：条目留着，进删除历史，最多 10 份
+        l.deletedAt = Date.now();
+        const dead = db.shared.filter((x) => Number(x.deletedAt))
+          .sort((a, b) => Number(b.deletedAt) - Number(a.deletedAt));
+        dead.slice(10).forEach((x) => { db.shared = db.shared.filter((y) => y.id !== x.id); });
+        // 归档里指向已不存在清单的来源 id 清掉，名字留着
+        db.removed.forEach((r) => {
+          if (r.sourceListId && !db.shared.some((x) => x.id === r.sourceListId)) r.sourceListId = '';
+        });
         save();
-        return { body: { deleted: true } };
+        return { body: { deleted: true, listId, name: l.fileName } };
       }
     }
 
@@ -957,6 +1180,27 @@ textarea { resize: vertical; }
     }
 
     if (parts[0] === 'export' && method === 'GET') {
+      const listId = sp.get('listId') || '';
+      if (listId) {
+        const l = db.shared.find((x) => x.id === listId);
+        if (!l) return { status: 404, body: { error: '清单不存在' } };
+        if (Number(l.deletedAt)) return { status: 400, body: { error: '这份清单在删除历史里，先还原再导出' } };
+        return {
+          body: {
+            app: 'douyin-blocklist',
+            version: 2,
+            exportedAt: Date.now(),
+            listName: l.fileName,
+            owner: { nickname: l.owner.nickname || '', douyinId: l.owner.douyinId || '', home: l.owner.home || '' },
+            count: l.items.length,
+            creators: l.items.map((it) => ({
+              nickname: it.nickname, secUid: it.secUid || '', externalKey: it.externalKey || '',
+              visitUrl: it.visitUrl || '', categories: (it.categories || []).slice(), reason: it.reason || '',
+              markCount: Number(it.markCount) || 1, markedAt: it.markedAt || 0,
+            })),
+          },
+        };
+      }
       const rows = db.creators.filter((c) => c.markedAt && c.status !== 'removed')
         .sort((a, b) => (b.markedAt || 0) - (a.markedAt || 0));
       return {
@@ -989,7 +1233,7 @@ textarea { resize: vertical; }
         if (k) localMap.set(k, c);
       });
       const sharedMap = new Map();
-      db.shared.forEach((l) => l.items.forEach((it) => {
+      db.shared.filter((l) => !Number(l.deletedAt)).forEach((l) => l.items.forEach((it) => {
         const k = linkKey(it);
         if (!k) return;
         sharedMap.set(k, Math.max(Number(it.markCount) || 0, sharedMap.get(k) || 0));
@@ -1031,14 +1275,6 @@ textarea { resize: vertical; }
       db.shared.unshift(list);
       save();
       return { body: { listId: list.id, count: creatorsIn.length, fileName, duplicates } };
-    }
-
-    if (parts[0] === 'appeal' && method === 'POST') {
-      const c = findCreator(body.creatorId);
-      if (!c) return { status: 404, body: { error: '博主不存在' } };
-      c.status = 'appealed';
-      save();
-      return { body: { ok: true } };
     }
 
     return { status: 404, body: { error: '接口不存在' } };
@@ -1203,6 +1439,8 @@ const selectedCats = new Set();
 // 当前正在看哪份列表：mine = 我的本地记录，removed = 我的移除记录，shared = 某份他人清单
 let cur = { kind: 'mine', id: '', name: '我的本地记录/拉黑博主列表' };
 let sharedLists = [];
+let deletedLists = [];    // 删除历史（最多 10 份），可在下拉里还原
+let histOpen = false;     // 删除历史默认折叠，每次打开站点都从折叠开始
 let mineCount = 0;
 let removedCount = 0;
 let curItems = [];        // 当前列表渲染出来的数据（全选要用）
@@ -1378,9 +1616,33 @@ function renderMenu() {
           ${l.derived ? '<span class="lm-tag">本地改动</span>' : ''}
           <span class="lm-n">${l.count} 位</span>
         </button>
-        <button type="button" class="lm-del" data-del="${escapeAttr(l.id)}" title="删除这份清单">×</button>
+        <button type="button" class="lm-del" data-del="${escapeAttr(l.id)}" title="删除这份清单（进删除历史，可还原）">×</button>
       </div>`);
   });
+
+  // 删除历史：默认折叠，点标题才展开，最多 10 份，每份都能还原
+  rows.push(`<div class="lm-hist-wrap">
+      <button type="button" class="lm-hist-toggle">
+        删除历史记录<span class="lm-n">${deletedLists.length} 份</span><span class="lm-caret">${histOpen ? '▴' : '▾'}</span>
+      </button>`);
+  if (histOpen) {
+    if (!deletedLists.length) {
+      rows.push('<div class="lm-empty">还没删过清单。删掉的清单会先放这里，最多留 10 份，随时能还原。</div>');
+    } else {
+      rows.push('<div class="lm-hist">');
+      deletedLists.forEach((l) => {
+        rows.push(`<div class="lm-hist-row">
+            <div class="lm-hist-main">
+              <span class="lm-file">${escapeHtml(l.fileName)}</span>
+              <span class="lm-hist-time">删除于 ${fmtTime(l.deletedAt)} · ${l.count} 位</span>
+            </div>
+            <button type="button" class="lm-undo" data-undo="${escapeAttr(l.id)}">还原</button>
+          </div>`);
+      });
+      rows.push('</div>');
+    }
+  }
+  rows.push('</div>');
   el.innerHTML = rows.join('');
 }
 
@@ -1389,7 +1651,9 @@ async function refreshLists() {
   mineCount = Number(r.mine || 0);
   removedCount = Number(r.removed || 0);
   sharedLists = r.shared || [];
+  deletedLists = r.deleted || [];
   renderMenu();
+  renderExportMenu();
 }
 
 function openMenu() {
@@ -1407,12 +1671,29 @@ document.getElementById('btnLists').onclick = (e) => {
 
 document.getElementById('listsMenu').addEventListener('click', async (e) => {
   e.stopPropagation();
+  // 展开 / 收起删除历史（不影响菜单本身，不关下拉）
+  const ht = e.target.closest('.lm-hist-toggle');
+  if (ht) {
+    histOpen = !histOpen;
+    renderMenu();
+    return;
+  }
+  const undo = e.target.closest('.lm-undo');
+  if (undo) {
+    const id = undo.dataset.undo;
+    undo.disabled = true;
+    const r = await api('/shared-lists/' + encodeURIComponent(id) + '/restore', { method: 'POST' });
+    if (r.error) { undo.disabled = false; alert(r.error); return; }
+    await refreshLists();
+    return;
+  }
   const del = e.target.closest('.lm-del');
   if (del) {
     const id = del.dataset.del;
     const target = sharedLists.find((l) => l.id === id);
-    if (!confirm(`删除这份清单「${target ? target.fileName : ''}」？只删存档，不影响我的本地记录。`)) return;
-    await api('/shared-lists/' + id, { method: 'DELETE' });
+    if (!confirm(`删除这份清单「${target ? target.fileName : ''}」？\n\n会放进下面的「删除历史记录」，最多保留 10 份，随时可以点「还原」拿回来。\n原有的分享文件和你自己的本地记录都不受影响。`)) return;
+    const r = await api('/shared-lists/' + id, { method: 'DELETE' });
+    if (r.error) { alert(r.error); return; }
     if (cur.kind === 'shared' && cur.id === id) switchTo({ kind: 'mine', id: '', name: '我的本地记录/拉黑博主列表' });
     await refreshLists();
     return;
@@ -1435,7 +1716,11 @@ document.addEventListener('click', (e) => {
 });
 
 function updateTitle() {
-  document.getElementById('listTitle').textContent = cur.name;
+  // 列表名只显示在筛选栏那个按钮上（原「所有列表」的位置），下面卡片顶部不再重复
+  const nameEl = document.getElementById('btnListsName');
+  if (nameEl) nameEl.textContent = cur.name;
+  const btn = document.getElementById('btnLists');
+  if (btn) btn.title = '当前：' + cur.name + '（点这里切换列表）';
   const bar = document.getElementById('bulkBar');
   bar.hidden = cur.kind !== 'shared';
   if (cur.kind !== 'shared') picked.clear();
@@ -1554,10 +1839,10 @@ function renderMine(list) {
         <a class="btn link-btn" href="${escapeAttr(hrefOf(c))}" target="_blank" rel="noopener" ${hrefOf(c) ? '' : 'hidden'}>${c.secUid ? '博主主页链接' : '去抖音打开对应视频'}</a>
         ${c.secUid ? `<a class="btn app-btn" href="${escapeAttr(appOpenHref(c))}" rel="noopener">抖音APP内打开</a>` : ''}
         <span class="btn disabled" ${hrefOf(c) ? 'hidden' : ''}>这条没存链接，去抖音搜昵称</span>
-        <button class="btn appeal">申诉 / 申请复核</button>
       </div>
       <div class="visit-note" hidden></div>
-      ${c.resolveState === 'failed' && c.resolveNote ? `<div class="resolve-note">上次解析没成功：${escapeHtml(c.resolveNote)}</div>` : ''}`;
+      ${c.resolveState === 'failed' && c.resolveNote ? `<div class="resolve-note">上次解析没成功：${escapeHtml(c.resolveNote)}</div>` : ''}
+      ${c.blockState ? `<div class="block-note block-${escapeHtml(c.blockState)}">${c.blockState === 'blocked' ? '已在抖音拉黑' : (c.blockState === 'muted' ? '已在抖音屏蔽' : '上次没拉黑成功')}${c.blockNote ? '：' + escapeHtml(c.blockNote) : ''}</div>` : ''}`;
 
     item.querySelectorAll('.cat-chip').forEach((chip) => {
       chip.onclick = async () => {
@@ -1584,12 +1869,6 @@ function renderMine(list) {
       await api('/mark', { method: 'POST', body: JSON.stringify({ creatorId: c.id, action: 'unmark' }) });
       await refreshLists();
       loadList();
-    };
-    item.querySelector('.appeal').onclick = async () => {
-      const note = prompt('请填写申诉说明（如认为标注有误）：');
-      if (note === null) return;
-      await api('/appeal', { method: 'POST', body: JSON.stringify({ creatorId: c.id, note }) });
-      alert('已提交申诉，等待复核。');
     };
     const rb = item.querySelector('.resolve');
     if (rb) {
@@ -1654,6 +1933,7 @@ function renderRemoved(list) {
           <div class="nick">${escapeHtml(it.nickname)}</div>
           ${it.markedAt ? `<div class="meta">加入清单的时间：${fmtTime(it.markedAt)}</div>` : ''}
           <div class="meta">移出清单的时间：${fmtTime(it.removedAt)}</div>
+          <div class="meta">原所属清单：${escapeHtml(it.sourceListName || '我的本地记录/拉黑博主列表')}</div>
         </div>
         <div class="count-badge">被标记 ${it.markCount || 0} 次</div>
       </div>
@@ -1662,7 +1942,8 @@ function renderRemoved(list) {
       <div class="item-actions">
         ${hrefOf(it) ? `<a class="btn link-btn" href="${escapeAttr(hrefOf(it))}" target="_blank" rel="noopener">博主主页链接</a>` : ''}
         ${it.secUid ? `<a class="btn app-btn" href="${escapeAttr(appOpenHref(it))}" rel="noopener">抖音APP内打开</a>` : ''}
-        <button class="btn restore">重新加入我的清单</button>
+        <button class="btn restore">恢复到原列表</button>
+        <button class="btn danger delete-forever">彻底删除</button>
       </div>
       <div class="visit-note" hidden></div>`;
 
@@ -1670,6 +1951,20 @@ function renderRemoved(list) {
     bindVisit(item, it);
     item.querySelector('.restore').onclick = async () => {
       const r = await api('/restore', { method: 'POST', body: JSON.stringify({ recordId: it.recordId }) });
+      if (r.error) { alert(r.error); return; }
+      await refreshLists();
+      loadList();
+      if (r.note) alert(r.note);
+      else if (cur.kind === 'removed' && r.target === 'shared') alert(`已放回「${r.listName}」这份清单。`);
+    };
+    item.querySelector('.delete-forever').onclick = async () => {
+      const name = it.nickname || '这位博主';
+      const fromShared = !!it.sourceListId;
+      const tip = fromShared
+        ? `彻底删除「${name}」这条移除记录？\n\n它来自别人分享的清单「${it.sourceListName}」，只删这条留档，你自己的博主档案和那份清单都不动，删完找不回来。\n\n只想留着它，点「取消」。`
+        : `彻底删除「${name}」？\n\n站点里存的这条博主档案、分类、标记和移除记录都会一起删掉，删完就找不回来了（再想收录只能重新粘贴链接添加一遍）。\n\n如果你只是想让它留在移除记录里，点「取消」。`;
+      if (!confirm(tip)) return;
+      const r = await api('/removed/delete', { method: 'POST', body: JSON.stringify({ recordId: it.recordId }) });
       if (r.error) { alert(r.error); return; }
       await refreshLists();
       loadList();
@@ -1769,7 +2064,7 @@ document.getElementById('bulkAdd').onclick = async () => {
 document.getElementById('bulkDel').onclick = async () => {
   if (!picked.size) return;
   const n = picked.size;
-  if (!confirm(`从本列表删除选中的 ${n} 位？\n\n原分享的清单文件不会被改动，删除后会另存成「原文件名（本地改动）」这份新列表。`)) return;
+  if (!confirm(`从本列表删除选中的 ${n} 位？\n\n原分享的清单文件不会被改动，删除后会另存成「原文件名（本地改动）」这份新列表。\n删掉的这几位会进「我的移除记录」，想找回来点「恢复到原列表」就行。`)) return;
   const r = await api('/shared-lists/' + encodeURIComponent(cur.id) + '/remove-items', {
     method: 'POST',
     body: JSON.stringify({ itemIds: Array.from(picked) }),
@@ -1891,32 +2186,80 @@ document.getElementById('meSave').onclick = async () => {
   meTipShow('已保存');
 };
 
-/* ---------------- 导出本地清单 ---------------- */
+/* ---------------- 导出清单（先选列表） ---------------- */
 const exportMask = document.getElementById('exportMask');
 const exportName = document.getElementById('exportName');
 const exportCount = document.getElementById('exportCount');
+const exportMenuEl = document.getElementById('exportMenu');
+const exportSwitchEl = exportMenuEl.closest('.export-switch');
 let exportPayload = null;
+let exportPickedName = '';
 
-async function openExport() {
-  const r = await api('/export');
+// 下拉里放：我的本地记录 + 每份导入的清单（含「本地改动」副本）
+function renderExportMenu() {
+  const rows = [];
+  rows.push(`<button type="button" class="lm-item" data-export-kind="mine">
+      <span class="lm-file">我的本地记录/拉黑博主列表</span><span class="lm-n">${mineCount} 位</span></button>`);
+  rows.push('<div class="lm-div">导入的清单（含本地改动副本）</div>');
+  if (!sharedLists.length) {
+    rows.push('<div class="lm-empty">还没有导入别人的清单，现在只能导出我自己的记录。</div>');
+  }
+  sharedLists.forEach((l) => {
+    rows.push(`<button type="button" class="lm-item" data-export-id="${escapeAttr(l.id)}">
+        <span class="lm-file">${escapeHtml(l.fileName)}</span>
+        ${l.derived ? '<span class="lm-tag">本地改动</span>' : ''}
+        <span class="lm-n">${l.count} 位</span>
+      </button>`);
+  });
+  exportMenuEl.innerHTML = rows.join('');
+}
+
+function closeExportMenu() { exportMenuEl.hidden = true; }
+
+async function openExport(listId = '') {
+  const r = await api('/export' + (listId ? '?listId=' + encodeURIComponent(listId) : ''));
   if (r.error) { alert(r.error); return; }
   exportPayload = r;
-  const nick = r.owner.nickname || '未填昵称';
-  const did = r.owner.douyinId || '未填抖音号';
-  exportName.value = `${nick}_${did}_${stampBeijing(new Date())}`;
-  exportCount.textContent = `共 ${(r.creators || []).length} 位`;
+  const stamp = stampBeijing(new Date());
+  if (listId) {
+    const base = String(r.listName || '导入的清单').replace(/\.json$/i, '');
+    exportName.value = `${base}_${stamp}`;
+    exportPickedName = r.listName || '';
+    exportCount.textContent = `「${r.listName || ''}」共 ${(r.creators || []).length} 位`;
+  } else {
+    const nick = r.owner.nickname || '未填昵称';
+    const did = r.owner.douyinId || '未填抖音号';
+    exportName.value = `${nick}_${did}_${stamp}`;
+    exportPickedName = '我的本地记录/拉黑博主列表';
+    exportCount.textContent = `我的本地记录 共 ${(r.creators || []).length} 位`;
+  }
   exportMask.hidden = false;
   setTimeout(() => { exportName.focus(); exportName.select(); }, 40);
 }
 
 function closeExport() { exportMask.hidden = true; exportPayload = null; }
 
-document.getElementById('btnExport').onclick = openExport;
+document.getElementById('btnExport').onclick = (e) => {
+  e.stopPropagation();
+  if (exportMenuEl.hidden) { renderExportMenu(); exportMenuEl.hidden = false; }
+  else closeExportMenu();
+};
+exportMenuEl.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const item = e.target.closest('.lm-item');
+  if (!item) return;
+  closeExportMenu();
+  openExport(item.dataset.exportId || '');
+});
+document.addEventListener('click', (e) => {
+  if (exportSwitchEl && !exportSwitchEl.contains(e.target)) closeExportMenu();
+});
 document.getElementById('exportCancel').onclick = closeExport;
 exportMask.addEventListener('click', (e) => { if (e.target === exportMask) closeExport(); });
 document.getElementById('exportDo').onclick = () => {
   if (!exportPayload) return;
-  let name = safeFileName(exportName.value) || `我的拉黑清单_${stampBeijing(new Date())}`;
+  let name = safeFileName(exportName.value)
+    || `${safeFileName(exportPickedName || '拉黑清单')}_${stampBeijing(new Date())}`;
   if (!/\.json$/i.test(name)) name += '.json';
   const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -2131,6 +2474,217 @@ async function wireLanCard() {
   });
 }
 
+// 批量解析：同步进来的记录里，没昵称或没主页的，打开页面就自动挨个跑一遍
+let resolveTimer = null;
+
+function paintResolve(s) {
+  const btn = document.getElementById('btnResolveAll');
+  const tip = document.getElementById('resolveTip');
+  if (!btn || !tip) return;
+  if (!s || s.unsupported) { btn.hidden = true; tip.textContent = ''; return; }
+  btn.hidden = false;
+  if (s.running) {
+    btn.disabled = true;
+    btn.textContent = '解析中…';
+    tip.textContent = s.total ? `正在解析 ${s.done}/${s.total}：${s.current || ''}` : '正在解析…';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = s.pending ? `自动解析未解析的博主（${s.pending}）` : '自动解析未解析的博主';
+  if (s.done) {
+    tip.textContent = `上次解析：成功 ${s.ok} 条，失败 ${s.failed} 条`
+      + (s.failed ? `（${s.lastError || '多半是网络或抖音限流，可以再点一次重试'}）` : '，全部搞定');
+  } else if (!s.pending) {
+    tip.textContent = '清单里的博主都已经解析好了';
+  } else {
+    tip.textContent = '';
+  }
+}
+
+async function pollResolve() {
+  let s = null;
+  try { s = await api('/resolve-status'); } catch (e) { resolveTimer = null; return; }
+  paintResolve(s);
+  if (s && s.running) { resolveTimer = setTimeout(pollResolve, 2000); return; }
+  resolveTimer = null;
+  if (s && s.total) await loadList();
+}
+
+async function startResolve() {
+  if (resolveTimer) return;
+  let s = null;
+  try { s = await api('/resolve-pending', { method: 'POST' }); } catch (e) { return; }
+  if (!s || s.unsupported) { paintResolve({ unsupported: true }); return; }
+  if (s.error && !s.running) {
+    const tip = document.getElementById('resolveTip');
+    if (tip) tip.textContent = s.error;
+    return;
+  }
+  paintResolve(s);
+  if (s.running) pollResolve();
+}
+
+async function wireResolveAll() {
+  const btn = document.getElementById('btnResolveAll');
+  if (!btn) return;
+  btn.addEventListener('click', () => { startResolve(); });
+  let s = null;
+  try { s = await api('/resolve-status'); } catch (e) { return; }
+  if (!s || s.unsupported) { paintResolve({ unsupported: true }); return; }
+  paintResolve(s);
+  if (s.running) { pollResolve(); return; }
+  // 打开页面就自动跑一次；10 分钟内不重复触发，免得刷几次页面就把抖音打麻烦
+  if (s.pending > 0) {
+    let last = 0;
+    try { last = Number(sessionStorage.getItem('bl_auto_resolve_at') || 0); } catch (e) { last = 0; }
+    if (Date.now() - last > 10 * 60 * 1000) {
+      try { sessionStorage.setItem('bl_auto_resolve_at', String(Date.now())); } catch (e) { /* 忽略 */ }
+      startResolve();
+    }
+  }
+}
+
+// ===== 一键拉黑：把「我的清单」交给电脑上的抖音拉黑管家，Edge 在后台逐条点 =====
+let blockTimer = null;
+let blockSince = 0;
+
+function appendBlockLog(lines) {
+  const el = document.getElementById('blockLog');
+  if (!el || !lines || !lines.length) return;
+  el.textContent = (el.textContent || '') + lines.join('\n') + '\n';
+}
+
+function fmtClock(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function paintBlockAlert(s) {
+  const bar = document.getElementById('blockAlert');
+  const txt = document.getElementById('blockAlertText');
+  if (!bar || !txt) return;
+  const cap = s && s.captcha;
+  const lg = s && s.loginExpired;
+  if (cap && cap.hit) {
+    const n = cap.failed || cap.count || 0;
+    txt.innerHTML = `<strong>${fmtClock(cap.at)} 撞上抖音图形验证码</strong>，静默模式没法手动过，已自动停下`
+      + (n ? `（这一轮有 ${n} 条没做成）` : '')
+      + '。取消勾选「后台静默」再点一次，浏览器会自己开出来，手动过完它接着往下跑。';
+    bar.hidden = false;
+    return;
+  }
+  if (lg && lg.hit) {
+    txt.innerHTML = `<strong>${fmtClock(lg.at)} 抖音登录态失效</strong>，需要重新扫码一次。`
+      + '取消勾选「后台静默」再点，在弹出的窗口里扫一下码就行。';
+    bar.hidden = false;
+    return;
+  }
+  bar.hidden = true;
+  txt.textContent = '';
+}
+
+function paintBlock(s) {
+  const btn = document.getElementById('btnBlockAll');
+  const tip = document.getElementById('blockTip');
+  const card = document.getElementById('blockLogCard');
+  const stop = document.getElementById('btnBlockStop');
+  const logEl = document.getElementById('blockLog');
+  if (!btn || !s) return;
+  if (s.running) {
+    btn.disabled = true;
+    btn.textContent = '正在拉黑…';
+    if (stop) stop.hidden = false;
+    if (card) card.hidden = false;
+    const idx = s.total ? Math.min(s.done + 1, s.total) : 0;
+    tip.textContent = s.total ? `第 ${idx}/${s.total} 条：${s.current || ''}` : '正在启动浏览器…';
+  } else {
+    btn.disabled = false;
+    btn.textContent = '一键拉黑（自动）';
+    if (stop) stop.hidden = true;
+    if (s.finishedAt) {
+      if (card) card.hidden = false;
+      tip.textContent = `上次执行：成功 ${s.okCount} 条，失败 ${s.failCount} 条`
+        + (s.failCount ? '（失败的可以再点一次重试）' : '');
+    } else {
+      tip.textContent = '';
+    }
+  }
+  paintBlockAlert(s);
+  if (s.lines && s.lines.length) appendBlockLog(s.lines);
+  if (logEl) logEl.scrollTop = logEl.scrollHeight;
+}
+
+async function pollBlock() {
+  let s = null;
+  try { s = await api('/blocker/status?since=' + blockSince); } catch (e) { blockTimer = null; return; }
+  if (s && typeof s.next === 'number') blockSince = s.next;
+  paintBlock(s);
+  if (s && s.running) { blockTimer = setTimeout(pollBlock, 1500); return; }
+  blockTimer = null;
+  if (s && s.finishedAt) { try { await loadList(); } catch (e) { /* 忽略 */ } }
+}
+
+async function startBlock() {
+  if (blockTimer) return;
+  const cb = document.getElementById('blockHeadless');
+  const headless = cb ? cb.checked : true;
+  const tip = document.getElementById('blockTip');
+  let r = null;
+  try {
+    r = await api('/blocker/start', { method: 'POST', body: JSON.stringify({ headless }) });
+  } catch (e) {
+    if (tip) tip.textContent = '连不上本地服务，确认站点是在电脑上跑的那份';
+    return;
+  }
+  if (!r || r.ok === false) {
+    if (tip) tip.textContent = (r && r.error) || '启动失败';
+    return;
+  }
+  const logEl = document.getElementById('blockLog');
+  if (logEl) logEl.textContent = '';
+  const bar = document.getElementById('blockAlert');
+  if (bar) bar.hidden = true;
+  blockSince = typeof r.next === 'number' ? r.next : 0;
+  paintBlock(r);
+  if (r.running) pollBlock();
+}
+
+async function wireBlockAll() {
+  const btn = document.getElementById('btnBlockAll');
+  if (!btn) return;
+  let cfg = null;
+  try { cfg = await api('/blocker/config'); } catch (e) { return; }
+  if (!cfg || cfg.unsupported || !cfg.ready) { btn.hidden = true; return; }
+  btn.hidden = false;
+  const wrap = document.getElementById('blockHeadlessWrap');
+  if (wrap) wrap.hidden = false;
+  const cb = document.getElementById('blockHeadless');
+  if (cb) cb.checked = cfg.headless !== false;
+  const hint = document.getElementById('blockCaptchaHint');
+  if (hint) hint.hidden = false;
+  const retry = document.getElementById('btnBlockRetryVisible');
+  if (retry) {
+    retry.addEventListener('click', () => {
+      if (cb) cb.checked = false;
+      startBlock();
+    });
+  }
+  btn.addEventListener('click', () => { startBlock(); });
+  const stop = document.getElementById('btnBlockStop');
+  if (stop) {
+    stop.addEventListener('click', async () => {
+      try { await api('/blocker/stop', { method: 'POST' }); } catch (e) { /* 忽略 */ }
+    });
+  }
+  let s = null;
+  try { s = await api('/blocker/status?since=0'); } catch (e) { return; }
+  if (s && typeof s.next === 'number') blockSince = s.next;
+  paintBlock(s);
+  if (s && s.running) pollBlock();
+}
+
 (async () => {
   await ensureGuest();
   await loadCategories();
@@ -2140,6 +2694,8 @@ async function wireLanCard() {
   await loadList();
   wireLanCard();
   wireFirewallWarn();
+  wireResolveAll();
+  wireBlockAll();
 })();
 </script>
 </body>
