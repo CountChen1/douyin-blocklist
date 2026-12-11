@@ -5,6 +5,17 @@ data/
 *.db-wal
 *.db-shm
 
+# 运行时与本地登录态（体积大、含 cookie，绝不入库）
+runtime/
+_web_profile/
+_app_profile/
+_app_profile_resolve/
+dist/
+build/
+build_new/
+dist_new/
+backup/
+
 # 系统垃圾
 Thumbs.db
 desktop.ini
