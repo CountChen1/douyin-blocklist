@@ -79,14 +79,14 @@ v1.0 只会记：贴链接 → 选分类 → 写理由 → 导出 JSON，拉黑�
 docs/常见问题.md                   踩坑合集
 ```
 
-**建议走 [Releases 页](https://github.com/CountChen1/douyin-blocklist/releases/latest)** 下载现成的东西，别 `git clone` 整个仓库。
+**建议走 [Releases 页](https://github.com/CountChen1/douyin-blocklist/releases/latest)** 下载现成的东西，别 `git clone` 整个仓库（里面还躺着 v1.3 的两个大压缩包）。
 
-| 下载 | 用途 |
-|---|---|
-| `douyin-blocklist-offline.html` | 手机端单文件版（最新界面） |
-| `抖音拉黑管家.zip` | 管家免安装 exe，解压双击就能用 |
+| 直接下载 | 体积 | 用途 |
+|---|---|---|
+| [手机单文件版 HTML](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4/douyin-blocklist-offline.html) | 121 KB | 存到手机，浏览器打开就是最新界面 |
+| [抖音拉黑管家 v1.4 免安装包](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4/panel-v1.4.zip) | 58 MB | exe + 使用说明 + 手机端黑名单抓取脚本，解压双击 exe |
 
-电脑端站点要 Node 22.5 以上（`node:sqlite` 从这版开始内置）。不想装 Node 的话，拿 v1.3 轻量包里的 `runtime\node.exe`，把这一版 `电脑端/源码/` 的 `server.js`、`blocker.js`、`public/` 覆盖进去，就是最新界面。
+电脑端站点要 Node 22.5 以上（`node:sqlite` 从这版开始内置）。不想装 Node 的话，拿 v1.3 轻量包（[desktop-lite.zip](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.3/douyin-blocklist-desktop-lite.zip)）里的 `runtime\node.exe`，把这一版 `电脑端/源码/` 的 `server.js`、`blocker.js`、`public/` 覆盖进去，就是最新界面。
 
 ---
 
