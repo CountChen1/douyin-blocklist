@@ -529,7 +529,7 @@ async function importOne(id){
   refresh();
 }
 async function rename(id,old){
-  const n = prompt("改成抖音上显示的昵称（守护靠它匹配）：", old||"");
+  const n = prompt("改成抖音上显示的昵称（方便你自己认人）：", old||"");
   if(n===null) return;
   await api("/api/rename",{sec_uid:id,name:n.trim()});
   refresh();
