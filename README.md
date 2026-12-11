@@ -43,7 +43,24 @@ v1.0 只会记：贴链接 → 选分类 → 写理由 → 导出 JSON，拉黑�
 | 申诉 / 申请复核 | 每张卡片都有按钮 | 删了。纯本地跑，没人接这个申诉 |
 | 顶部说明 | 只说「本地运行」 | 明确写清「不读账号黑名单，清单 ≠ 账号实际已拉黑的列表」 |
 
-### 3. 自动化到底自动在哪
+### 3. v1.4.1 补丁：把「开一次留一堆垃圾」的问题去掉
+
+v1.4 的管家打成了**单文件 exe**（onefile）。这种包每次双击都要把自己解压到 `%TEMP%\_MEIxxxxxx\`，程序正常退出会删，但被强制结束、撞码掐掉、停电、蓝屏之后就那么留在那儿了——开多少次留多少份，几百兆一份，系统不会自己清。这不是功能问题，是打包方式的副作用。
+
+v1.4.1 换成 **onedir**：`runtime\抖音拉黑管家.exe` + `runtime\_internal\`（依赖文件夹）。程序直接在文件夹里跑，**不再向系统临时目录写任何东西**，也就不存在残留。
+
+| 维度 | v1.4 | v1.4.1 |
+|---|---|---|
+| 打包方式 | onefile，exe 单文件 58 MB | onedir，exe 4.6 MB + `_internal` 143 MB |
+| 每次启动 | 解压一份到 `%TEMP%\_MEIxxxx` | 不解压，直接跑 |
+| 非正常退出 | 临时目录残留，不自动清理 | 无残留 |
+| 启动速度 | 每次都要先解压，慢几秒 | 秒开 |
+| 数据位置 | 跟 exe 同目录 | 仍在目录根（`blacklist.json` / `_web_profile` 不动），代码在 `runtime\` 下 |
+| 站点对接 | `dir\抖音拉黑管家.exe` | 桥接层自动找 `dir\runtime\抖音拉黑管家.exe`，老路径也兼容 |
+
+功能一行没减：面板、执行、校验、手机端回传、`--run web_blocker.py` 子进程模式全部照旧，站点点「一键拉黑」还是那条路。
+
+### 4. 自动化到底自动在哪
 
 按一次「一键拉黑」，下面这些事不用你动手：
 
@@ -79,12 +96,24 @@ v1.0 只会记：贴链接 → 选分类 → 写理由 → 导出 JSON，拉黑�
 docs/常见问题.md                   踩坑合集
 ```
 
+免安装包解压后是这样一个目录（数据在根、程序在 `runtime\`）：
+
+```
+抖音拉黑管家\
+├ runtime\抖音拉黑管家.exe      程序本体（4.6 MB）
+├ runtime\_internal\            依赖，约 143 MB，别删别拆
+├ 启动管家.bat                  双击就是启动
+├ blacklist.json                名单（首次自带空名单，用来定位数据目录，别删）
+├ 手机端\黑名单抓取\             手机端抓账号黑名单的脚本
+└ _web_profile\                 登录态，第一次扫码后生成
+```
+
 **建议走 [Releases 页](https://github.com/CountChen1/douyin-blocklist/releases/latest)** 下载现成的东西，别 `git clone` 整个仓库（里面还躺着 v1.3 的两个大压缩包）。
 
 | 直接下载 | 体积 | 用途 |
 |---|---|---|
-| [手机单文件版 HTML](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4/douyin-blocklist-offline.html) | 121 KB | 存到手机，浏览器打开就是最新界面 |
-| [抖音拉黑管家 v1.4 免安装包](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4/panel-v1.4.zip) | 58 MB | exe + 使用说明 + 手机端黑名单抓取脚本，解压双击 exe |
+| [手机单文件版 HTML](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.1/douyin-blocklist-offline.html) | 121 KB | 存到手机，浏览器打开就是最新界面 |
+| [抖音拉黑管家 v1.4.1 免安装包](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.1/panel-v1.4.1.zip) | 60 MB | onedir 版（exe + `_internal` + 手机端抓取脚本），解压双击根目录 `启动管家.bat`；不再产生临时文件 |
 
 电脑端站点要 Node 22.5 以上（`node:sqlite` 从这版开始内置）。不想装 Node 的话，拿 v1.3 轻量包（[desktop-lite.zip](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.3/douyin-blocklist-desktop-lite.zip)）里的 `runtime\node.exe`，把这一版 `电脑端/源码/` 的 `server.js`、`blocker.js`、`public/` 覆盖进去，就是最新界面。
 
@@ -126,7 +155,8 @@ docs/常见问题.md                   踩坑合集
 
 ### 起法
 
-- 有 exe：解压后双击 `抖音拉黑管家.exe`，自动开面板 `http://127.0.0.1:8765`。
+- 有 exe：解压后双击根目录的 `启动管家.bat`（等价于直接双击 `runtime\抖音拉黑管家.exe`），自动开面板 `http://127.0.0.1:8765`。
+- exe 现在放在 `runtime\` 子目录里，旁边那群 `_internal\` 是它的依赖，**两个要一起走**，别只把 exe 拷到别处。
 - 只有源码：`pip install playwright qrcode pillow` → `python -m playwright install msedge` → `python panel.py`。
 
 ### 第一次：登录一次
@@ -208,7 +238,9 @@ docs/常见问题.md                   踩坑合集
 
 **单机版为什么是一个文件**：`public/` 下四个文件内联，`local-api.js` 覆盖 `window.fetch` 接住 `/api/*`，转发给浏览器内的路由分发器。所以 `app.js` 一行没改，同一份前端既能跑 Node 版也能跑 `file://` 版；`local-api.js` 里 `blocker` 直接返回「不支持」，手机版自然没有拉黑按钮。
 
-**桥接层** `blocker.js`：写 `blacklist.json` → `spawn` 管家 exe（`--run web_blocker.py --debug [--headless]`）→ 读 stdout 解析进度 → 跑完把结果批量写回 `creators.block_state`。撞码/掉登录靠日志正则识别，命中就 `child.kill()`。
+**桥接层** `blocker.js`：写 `blacklist.json` → `spawn` 管家 exe（`--run web_blocker.py --debug [--headless]`）→ 读 stdout 解析进度 → 跑完把结果批量写回 `creators.block_state`。撞码/掉登录靠日志正则识别，命中就 `child.kill()`。找 exe 时先看 `dir\runtime\抖音拉黑管家.exe`，没有才回落到 `dir\抖音拉黑管家.exe`，所以 onedir 和老的 onefile 目录都能接。
+
+**打包为什么用 onedir**：PyInstaller 的 onefile 每次启动把全部依赖解压到 `%TEMP%\_MEIxxxx`，正常退出会清，异常退出就永久残留。spec 里改成 `EXE(exclude_binaries=True)` + `COLLECT(name='runtime')`，产物是 `runtime\` 目录，程序原地跑，不再碰临时目录。因为 exe 下沉了一级，四个 py 的 `BASE` 都加了一句「frozen 且上级目录里有 `blacklist.json` 就往上跳一级」，这样数据文件仍然老老实实待在工程根，`base` 之前的行为一个都没变。
 
 **管家** `web_blocker.py`：Playwright + `channel="msedge"` + `launch_persistent_context(_web_profile)`；`process()` 负责跳主页、开菜单、点拉黑、确认；`check_one()` 只读菜单不点击，用来校验。
 
@@ -224,7 +256,8 @@ docs/常见问题.md                   踩坑合集
 
 ## 十一、更新日志
 
-- **v1.4**（这一版）新增「抖音拉黑管家」：一键自动拉黑、逐条校验、手机端全量抓取；清单改成可回退模型（副本 + 删除历史 + 按原清单恢复 + 彻底删除）；导出改成可选清单的下拉；列表切换按钮重做（宽度 ×5、显示当前列表名）；删掉无意义的「申诉 / 申请复核」；两处补上「清单 ≠ 账号实际拉黑」的说明。
+- **v1.4.1**（这一版）管家换 onedir 打包：不再每次启动往 `%TEMP%` 解压一份依赖，机器上不会再因为开开关关攒下一堆 `_MEIxxxx` 垃圾目录；启动快了几秒；exe 从 58 MB 单文件变成 `runtime\` 目录（exe 4.6 MB + `_internal`），数据文件位置不变；站点桥接层自动识别 `runtime\` 新路径，老的 onefile 目录照样能接；顺手把之前只在本地、没进仓库的 `watcher.py`（跳过守护）补上。
+- **v1.4** 新增「抖音拉黑管家」：一键自动拉黑、逐条校验、手机端全量抓取；清单改成可回退模型（副本 + 删除历史 + 按原清单恢复 + 彻底删除）；导出改成可选清单的下拉；列表切换按钮重做（宽度 ×5、显示当前列表名）；删掉无意义的「申诉 / 申请复核」；两处补上「清单 ≠ 账号实际拉黑」的说明。
 - **v1.3** 顶部显示本机局域网地址（一键复制）；防火墙自检；全量版（内置 Python + Playwright）。
 - **v1.2** 手机 ↔ 电脑局域网双向同步；视频链接解析改用系统 Edge 无头渲染。
 - **v1.1** 单文件离线手机版；多列表；批量加入 / 删除与「（本地改动）」副本。
