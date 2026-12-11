@@ -29,13 +29,20 @@ function saveCfg(cfg) {
   try { fs.writeFileSync(CFG_FILE, JSON.stringify(cfg, null, 2), 'utf8'); } catch (e) { /* 忽略 */ }
 }
 
+function resolveExe(dir) {
+  // 新包装成 onedir：exe 在 runtime 子目录里（旁边跟一个 _internal）
+  const inRuntime = path.join(dir, 'runtime', '抖音拉黑管家.exe');
+  if (fs.existsSync(inRuntime)) return inRuntime;
+  return path.join(dir, '抖音拉黑管家.exe');
+}
+
 function paths(cfg) {
   const c = cfg || loadCfg();
   const dir = c.dir;
   return {
     cfg: c,
     dir,
-    exe: c.exe || path.join(dir, '抖音拉黑管家.exe'),
+    exe: c.exe || resolveExe(dir),
     list: path.join(c.dir, 'blacklist.json'),
   };
 }
