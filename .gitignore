@@ -24,3 +24,6 @@ desktop.ini
 # 临时构建目录
 _staging/
 pybuild/
+
+# 成品压缩包走 Releases，不进仓库
+*.zip

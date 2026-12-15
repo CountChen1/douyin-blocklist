@@ -108,7 +108,7 @@ docs/常见问题.md                   踩坑合集
 └ _web_profile\                 登录态，第一次扫码后生成
 ```
 
-**建议走 [Releases 页](https://github.com/CountChen1/douyin-blocklist/releases/latest)** 下载现成的东西，别 `git clone` 整个仓库（里面还躺着 v1.3 的两个大压缩包）。
+**建议走 [Releases 页](https://github.com/CountChen1/douyin-blocklist/releases/latest)** 下载现成的成品包；仓库本体只放源码，成品包统一放 Releases。
 
 | 直接下载 | 体积 | 用途 |
 |---|---|---|
