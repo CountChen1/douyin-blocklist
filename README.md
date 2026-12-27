@@ -112,8 +112,8 @@ docs/常见问题.md                   踩坑合集
 
 | 直接下载 | 体积 | 用途 |
 |---|---|---|
-| [手机单文件版 HTML](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.1/douyin-blocklist-offline.html) | 121 KB | 存到手机，浏览器打开就是最新界面 |
-| [抖音拉黑管家 v1.4.1 免安装包](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.1/panel-v1.4.1.zip) | 60 MB | onedir 版（exe + `_internal` + 手机端抓取脚本），解压双击根目录 `启动管家.bat`；不再产生临时文件 |
+| [手机单文件版 HTML](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.2/douyin-blocklist-offline.html) | 121 KB | 存到手机，浏览器打开就是最新界面（含七项分类「跟风硬吹」） |
+| [抖音拉黑管家 v1.4.1 免安装包](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.1/panel-v1.4.1.zip) | 60 MB | onedir 版（exe + `_internal` + 手机端抓取脚本），解压双击根目录 `启动管家.bat`；不再产生临时文件。管家这轮没改，包沿用 v1.4.1 |
 
 电脑端站点要 Node 22.5 以上（`node:sqlite` 从这版开始内置）。不想装 Node 的话，拿 v1.3 轻量包（[desktop-lite.zip](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.3/douyin-blocklist-desktop-lite.zip)）里的 `runtime\node.exe`，把这一版 `电脑端/源码/` 的 `server.js`、`blocker.js`、`public/` 覆盖进去，就是最新界面。
 
@@ -208,7 +208,7 @@ docs/常见问题.md                   踩坑合集
 ## 八、功能清单
 
 - 收录：视频分享链接 / 主页链接 / 抖音号，昵称自动解析（四级回退）。
-- 六个分类（多选）：营销号 / 一剪没 / 带货博主 / 官号推销 / 搬运抄袭 / 其他。
+- 七个分类（多选）：营销号 / 一剪没 / 带货博主 / 官号推销 / 搬运抄袭 / 跟风硬吹 / 其他。
 - 避雷理由：100 字上限，实时字数，可编辑、可清空。
 - 排序筛选：名称 / 加入时间 / 标记次数，正倒序；分类、次数分档、时间段、关键词。
 - 标记次数：本机统计 + 导入叠加，分档 &lt;50 / &lt;200 / &lt;500 / &lt;1000 / &gt;2000。
@@ -256,7 +256,8 @@ docs/常见问题.md                   踩坑合集
 
 ## 十一、更新日志
 
-- **v1.4.1**（这一版）管家换 onedir 打包：不再每次启动往 `%TEMP%` 解压一份依赖，机器上不会再因为开开关关攒下一堆 `_MEIxxxx` 垃圾目录；启动快了几秒；exe 从 58 MB 单文件变成 `runtime\` 目录（exe 4.6 MB + `_internal`），数据文件位置不变；站点桥接层自动识别 `runtime\` 新路径，老的 onefile 目录照样能接。
+- **v1.4.2**（这一版）分类从六项加到七项，新增「跟风硬吹」：自己没验证、没下载、没跑过，光跟着喊「什么什么最高的山来了」博眼球博流量，或者对某个东西夸大其词吹牛的这一类。电脑端站点、筛选下拉、卡片芯片、手机单机版 HTML 全部同步，旧数据不受影响（老记录只是没有这一项分类，随时点芯片补上）。
+- **v1.4.1** 管家换 onedir 打包：不再每次启动往 `%TEMP%` 解压一份依赖，机器上不会再因为开开关关攒下一堆 `_MEIxxxx` 垃圾目录；启动快了几秒；exe 从 58 MB 单文件变成 `runtime\` 目录（exe 4.6 MB + `_internal`），数据文件位置不变；站点桥接层自动识别 `runtime\` 新路径，老的 onefile 目录照样能接。
 - **v1.4** 新增「抖音拉黑管家」：一键自动拉黑、逐条校验、手机端全量抓取；清单改成可回退模型（副本 + 删除历史 + 按原清单恢复 + 彻底删除）；导出改成可选清单的下拉；列表切换按钮重做（宽度 ×5、显示当前列表名）；删掉无意义的「申诉 / 申请复核」；两处补上「清单 ≠ 账号实际拉黑」的说明。
 - **v1.3** 顶部显示本机局域网地址（一键复制）；防火墙自检；全量版（内置 Python + Playwright）。
 - **v1.2** 手机 ↔ 电脑局域网双向同步；视频链接解析改用系统 Edge 无头渲染。
@@ -268,3 +269,5 @@ docs/常见问题.md                   踩坑合集
 ## License
 
 MIT。想换协议跟我说一声。
+
+<br>作者相关：<br>GitHub：https://github.com/CountChen1<br>酷安：@空尘望如梦<br>哔哩哔哩：@空尘望如梦 UID：349698905<br>抖音：@空尘望如梦 抖音号：77766027828<br>其他平台昵称：<br>空尘望如梦<br>空尘、望如梦<br>CountChen1<br>CountChen
