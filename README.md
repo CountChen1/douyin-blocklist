@@ -110,12 +110,17 @@ docs/常见问题.md                   踩坑合集
 
 **建议走 [Releases 页](https://github.com/CountChen1/douyin-blocklist/releases/latest)** 下载现成的成品包；仓库本体只放源码，成品包统一放 Releases。
 
-| 直接下载 | 体积 | 用途 |
+| 直接下载 | 体积 | 内容 |
 |---|---|---|
-| [手机单文件版 HTML](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.2/douyin-blocklist-offline.html) | 121 KB | 存到手机，浏览器打开就是最新界面（含七项分类「跟风硬吹」） |
-| [抖音拉黑管家 v1.4.1 免安装包](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.1/panel-v1.4.1.zip) | 60 MB | onedir 版（exe + `_internal` + 手机端抓取脚本），解压双击根目录 `启动管家.bat`；不再产生临时文件。管家这轮没改，包沿用 v1.4.1 |
+| **[全套一份打包 v1.4.3](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.3/douyin-blocklist-full-v1.4.3.zip)**（推荐） | 93 MB | 电脑端站点 + 手机端单文件 HTML + 抖音拉黑管家，**三件套一次给全**，含各自运行必需的东西：内置 `node.exe`、管家 `runtime\`（exe + `_internal`）、桥接层、手机黑名单抓取脚本、全部说明文档。解压即用 |
+| [手机单文件版 HTML 单独下载](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.2/douyin-blocklist-offline.html) | 121 KB | 只要手机端、不想下整个包时用；七项分类「跟风硬吹」 |
+| [抖音拉黑管家 v1.4.1 免安装包](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.4.1/panel-v1.4.1.zip) | 60 MB | 只想单独更新管家时用；onedir 版，解压双击根目录 `启动管家.bat` |
 
-电脑端站点要 Node 22.5 以上（`node:sqlite` 从这版开始内置）。不想装 Node 的话，拿 v1.3 轻量包（[desktop-lite.zip](https://github.com/CountChen1/douyin-blocklist/releases/download/v1.3/douyin-blocklist-desktop-lite.zip)）里的 `runtime\node.exe`，把这一版 `电脑端/源码/` 的 `server.js`、`blocker.js`、`public/` 覆盖进去，就是最新界面。
+**推荐直接下全套包**：解压后目录是 `抖音避雷列表-全套-v1.4.3\`，里面三个文件夹分别对应三份产物，按顺序来——先 `抖音拉黑管家\启动管家.bat` 登录抖音，再 `抖音避雷列表-电脑端\一键启动.vbs` 起站点，手机直接打开 `抖音避雷列表-手机端\抖音避雷列表-单机版.html`。
+
+包内 `blocker.config.json` 已经用相对路径指向 `../抖音拉黑管家`，整套文件夹挪位置也不会失效；把管家单独搬到别处就改这个文件里的 `dir`。包内**不含任何真实名单和登录态**，`blacklist.json` 是空种子，`data\blocklist.db` 首次启动自建。
+
+单独跑电脑端站点要 Node 22.5 以上（`node:sqlite` 从这版开始内置）；全套包里已带 `runtime\node.exe`，不用另装 Node。
 
 ---
 
@@ -256,7 +261,8 @@ docs/常见问题.md                   踩坑合集
 
 ## 十一、更新日志
 
-- **v1.4.2**（这一版）分类从六项加到七项，新增「跟风硬吹」：自己没验证、没下载、没跑过，光跟着喊「什么什么最高的山来了」博眼球博流量，或者对某个东西夸大其词吹牛的这一类。电脑端站点、筛选下拉、卡片芯片、手机单机版 HTML 全部同步，旧数据不受影响（老记录只是没有这一项分类，随时点芯片补上）。
+- **v1.4.3**（这一版）把三份产物打成**一个 zip**：电脑端站点 + 手机端单文件 HTML + 抖音拉黑管家，连同各自跑起来必需的东西（内置 `node.exe`、管家 `runtime\` 目录、桥接层、手机黑名单抓取脚本、全部说明）一起发布，不再只丢一个 HTML 让用户自己拼。桥接层 `blocker.js` 支持相对路径，包内 `blocker.config.json` 写的是 `../抖音拉黑管家`，整套文件夹搬家不会失效。
+- **v1.4.2** 分类从六项加到七项，新增「跟风硬吹」：自己没验证、没下载、没跑过，光跟着喊「什么什么最高的山来了」博眼球博流量，或者对某个东西夸大其词吹牛的这一类。电脑端站点、筛选下拉、卡片芯片、手机单机版 HTML 全部同步，旧数据不受影响（老记录只是没有这一项分类，随时点芯片补上）。
 - **v1.4.1** 管家换 onedir 打包：不再每次启动往 `%TEMP%` 解压一份依赖，机器上不会再因为开开关关攒下一堆 `_MEIxxxx` 垃圾目录；启动快了几秒；exe 从 58 MB 单文件变成 `runtime\` 目录（exe 4.6 MB + `_internal`），数据文件位置不变；站点桥接层自动识别 `runtime\` 新路径，老的 onefile 目录照样能接。
 - **v1.4** 新增「抖音拉黑管家」：一键自动拉黑、逐条校验、手机端全量抓取；清单改成可回退模型（副本 + 删除历史 + 按原清单恢复 + 彻底删除）；导出改成可选清单的下拉；列表切换按钮重做（宽度 ×5、显示当前列表名）；删掉无意义的「申诉 / 申请复核」；两处补上「清单 ≠ 账号实际拉黑」的说明。
 - **v1.3** 顶部显示本机局域网地址（一键复制）；防火墙自检；全量版（内置 Python + Playwright）。
