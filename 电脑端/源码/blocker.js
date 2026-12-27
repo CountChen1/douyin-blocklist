@@ -38,12 +38,14 @@ function resolveExe(dir) {
 
 function paths(cfg) {
   const c = cfg || loadCfg();
-  const dir = c.dir;
+  // dir 可以是绝对路径，也可以写相对站点目录的路径（比如 "..\\抖音拉黑管家"），
+  // 这样整套东西换盘、换目录搬走都不用改配置。
+  const dir = c.dir ? (path.isAbsolute(c.dir) ? c.dir : path.join(ROOT, c.dir)) : ROOT;
   return {
     cfg: c,
     dir,
-    exe: c.exe || resolveExe(dir),
-    list: path.join(c.dir, 'blacklist.json'),
+    exe: c.exe ? (path.isAbsolute(c.exe) ? c.exe : path.join(ROOT, c.exe)) : resolveExe(dir),
+    list: path.join(dir, 'blacklist.json'),
   };
 }
 
