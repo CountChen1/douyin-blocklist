@@ -233,7 +233,7 @@ function visitUrlOf(row) {
   return '';
 }
 
-const CATEGORIES = ['营销号', '一剪没', '带货博主', '官号推销', '搬运抄袭', '其他'];
+const CATEGORIES = ['营销号', '一剪没', '带货博主', '官号推销', '搬运抄袭', '跟风硬吹', '其他'];
 // 避雷理由字数上限，前后端共用同一个口径
 const REASON_MAX = 100;
 
