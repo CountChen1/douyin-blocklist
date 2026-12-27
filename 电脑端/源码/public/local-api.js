@@ -3,7 +3,7 @@
    数据存在浏览器 localStorage，换浏览器 / 清缓存会丢，记得定期导出清单。 */
 (function () {
   const KEY = 'bl_local_v1';
-  const CATEGORIES = ['营销号', '一剪没', '带货博主', '官号推销', '搬运抄袭', '其他'];
+  const CATEGORIES = ['营销号', '一剪没', '带货博主', '官号推销', '搬运抄袭', '跟风硬吹', '其他'];
   const REASON_MAX = 100;
   const MARKS_RULES = {
     lt50: (n) => n < 50,
